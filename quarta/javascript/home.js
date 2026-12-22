@@ -68,9 +68,31 @@
   matchMedia('(max-width: 1100px)').addEventListener('change', () => cambia(false));
   const stringe = () => nav.classList.toggle('stretta', scrollY > 60);
   addEventListener('scroll', stringe, { passive: true }); stringe();
+  /* ---------- Tendine Servizi e Dove lavoriamo. Da PC lo stesso gesto del menu da telefono, in apertura e in chiusura:
+     il blocco resta "open" finche' le ante non sono risalite. Da telefono sono voci che si aprono dentro il menu ---------- */
+  const PC = matchMedia('(min-width: 1101px)');
   const tendine = $$('.site-nav-dropdown');
-  document.addEventListener('click', (e) => tendine.forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tendine.forEach((d) => { if (d.open && innerWidth > 1100) { d.open = false; $('summary', d).focus(); } }); });
+  tendine.forEach((d) => {
+    d.removeAttribute('name'); /* con name il browser chiuderebbe l'altra di colpo */
+    const t = document.createElement('div'), pannello = $('.site-nav-dropdown-panel', d);
+    t.className = 'tendina'; t.innerHTML = '<div class="anta anta-1"></div><div class="anta anta-2"></div>';
+    pannello.before(t); t.append(pannello);
+  });
+  const scendi = (d) => { d.open = true; d.offsetHeight; d.classList.add('scesa'); };
+  const risali = (d) => {
+    if (!d.classList.contains('scesa')) { if (!PC.matches) d.open = false; return; }
+    d.classList.remove('scesa');
+    Promise.allSettled($('.tendina', d).getAnimations({ subtree: true }).map((a) => a.finished)).then(() => { if (!d.classList.contains('scesa')) d.open = false; });
+  };
+  tendine.forEach((d) => $('summary', d).addEventListener('click', (e) => {
+    tendine.forEach((altra) => { if (altra !== d) risali(altra); });
+    if (!PC.matches) return;
+    e.preventDefault();
+    if (d.classList.contains('scesa')) risali(d); else scendi(d);
+  }));
+  PC.addEventListener('change', () => tendine.forEach((d) => { d.classList.remove('scesa'); d.open = false; }));
+  document.addEventListener('click', (e) => { if (PC.matches) tendine.forEach((d) => { if (!d.contains(e.target)) risali(d); }); });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && PC.matches) tendine.forEach((d) => { if (d.classList.contains('scesa')) { risali(d); $('summary', d).focus(); } }); });
 
   /* ---------- Solo telefono: le foto a teli prendono la forma scritta in data-tel ---------- */
   gsap.matchMedia().add(TEL, () => {
