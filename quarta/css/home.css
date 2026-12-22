@@ -318,12 +318,13 @@ h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap
   .site-nav-dropdown-panel a:hover, .site-nav-dropdown-panel a:focus-visible { background: rgba(255, 255, 255, .12); }
   .site-nav-dropdown-panel strong { font-weight: inherit; }
   .tendina .anta { position: absolute; inset: 0; display: block; border-radius: 0 0 var(--tondo) var(--tondo); }
-  /* spostamento e ritaglio vanno insieme: il taglio resta fermo sul bordo della barra */
-  .tendina > * { transform: translateY(-100%); clip-path: inset(100% -60px -60px); transition: transform .65s var(--piega) var(--dopo), clip-path .65s var(--piega) var(--dopo); }
+  /* il taglio sta sul contenitore, fermo sul bordo della barra: si muove solo quello che c'e' dentro */
+  .tendina { clip-path: inset(0 -60px -60px); }
+  .tendina > * { transform: translateY(calc(-100% - 2px)); transition: transform .65s var(--piega) var(--dopo); }
   .tendina > .site-nav-dropdown-panel { position: relative; --dopo: 0s; }
   .tendina > .anta-2 { --dopo: .09s; }
   .tendina > .anta-1 { --dopo: .18s; }
-  .scesa .tendina > * { transform: none; clip-path: inset(0 -60px -60px); }
+  .scesa .tendina > * { transform: none; }
   .scesa .tendina > .site-nav-dropdown-panel { --dopo: .18s; }
   .scesa .tendina > .anta-1 { --dopo: 0s; }
   .site-nav-dropdown:not(.scesa) .tendina { pointer-events: none; }
@@ -361,8 +362,10 @@ h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap
   .site-nav-menu > a, .site-nav-menu summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 8px 0; font-size: 20px; font-weight: 500; line-height: 1.2; border-top: 1px solid var(--filo-chiaro); }
   .site-nav-menu summary::after { margin: 0 4px 4px 9px; }
   .site-nav-menu > a::before { content: none; }
-  .site-nav-dropdown-panel { padding: 0 0 10px; }
-  .site-nav-dropdown-panel a { display: flex; align-items: center; min-height: 44px; padding: 6px 0; font-size: 19px; color: var(--paper-warm); }
+  /* la tendina interna e' un pannello suo, crema dentro il blu: si capisce che le voci stanno sotto Servizi o Dove Lavoriamo */
+  .site-nav-dropdown-panel { margin: 2px 0 14px; padding: 4px 16px; border-radius: 14px; background: var(--paper-warm); }
+  .site-nav-dropdown-panel a { display: flex; align-items: center; min-height: 46px; padding: 6px 0; font-size: 18px; line-height: 1.2; color: var(--ink); }
+  .site-nav-dropdown-panel > * + * { border-top: 1px solid rgba(23, 34, 45, .14); }
   .site-nav-dropdown-panel strong { font-weight: inherit; }
   .site-nav-menu > .menu-preventivo { display: flex; justify-content: center; min-height: 48px; margin-top: 8px; padding: 0 20px; font-size: 18px; font-weight: 600; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
   .site-nav-cta a:first-child { display: none; }
@@ -492,7 +495,10 @@ h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap
   .footer__rapidi li { border-top: 1px solid var(--filo-chiaro); }
   .footer__rapidi a { display: flex; align-items: center; min-height: 54px; padding: 0; font-size: var(--testo); }
   .footer__rapidi a::before { bottom: 0; }
-  .footer__altre { flex-direction: column; }
+  /* piccole e su una riga, accanto alla firma: non devono alzare il fondo pagina (Simone) */
+  .footer__altre { flex-wrap: nowrap; column-gap: 12px; font-size: 12.5px; }
+  .footer__firma { gap: 6px; font-size: 14px; }
+  .footer__firma img { width: 62px; }
   .office__row { min-height: 40px; padding: 0; }
   .office__row a, .appointment__box div a { padding: 9px 0; }
   .appointment__box h4 { margin-bottom: -8px; }
@@ -510,8 +516,9 @@ h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap
 }
 @media (max-width: 350px) {
   .footer__bottom { gap: 8px; }
-  .footer__firma { gap: 6px; }
-  .footer__firma img { width: 66px; }
+  .footer__altre { column-gap: 9px; font-size: 12px; }
+  .footer__firma { gap: 5px; font-size: 13px; }
+  .footer__firma img { width: 50px; }
   .aree-citta-lista a { padding: 0 10px; font-size: 17px; }
 }
 
