@@ -280,6 +280,8 @@ section { padding: var(--sezione) var(--pad) 0; }
 .articoli-pagine button:first-child::before { transform: translateX(2px) rotate(225deg); }
 .articoli-pagine button:disabled { opacity: 0.35; cursor: default; }
 
+.articoli-scelta { display: none; }
+
 /* ---------- contatti ---------- */
 .contatti { display: grid; grid-template-columns: 7fr 6fr; gap: 56px; align-items: end; }
 .contatti-testo h2 { margin-bottom: 14px; }
@@ -387,52 +389,121 @@ section { padding: var(--sezione) var(--pad) 0; }
   .appointment__box div a { font-size: 14px; }
 }
 
+/* ---------- telefono: la facciata in verticale. Un margine solo (16 px): titoli, finestre e pannelli
+   hanno tutti lo stesso bordo. Non è la pagina del PC messa in colonna ---------- */
 @media (max-width: 760px) {
-  :root { --sezione: 48px; --vuoto: 6px; --dentro: 20px; }
-  h1 { font-size: clamp(29px, 8.6vw, 35px); }
-  h2, .titolone { font-size: clamp(22px, 6.7vw, 28px); font-stretch: 100%; }
-  .hero { padding-top: 24px; }
-  .hero-buttons a { flex: 1 1 100%; min-height: 48px; }
-  .facciata { height: 210px; margin-top: 22px; }
-  .finestra:nth-child(5) { display: none; }
-  .finestra.grande { flex-grow: 57; }
-  /* i pannelli si allargano verso i bordi: il testo dentro resta quasi in riga con quello fuori */
-  .chi-siamo-metodo, .servizi-lista, .aree-province, .footer { margin-inline: -12px; }
-  .footer { margin: 40px 12px 12px; }
-  .chi-siamo-presentazione, .chi-siamo-metodo, .piano, .piano:nth-child(n+3), .aree-lista, .articoli-lista { grid-template-columns: 1fr; }
-  .chi-siamo-presentazione { gap: 18px; margin-top: 16px; }
-  .chi-siamo-immagine { min-height: 210px; }
-  .chi-siamo-testo p:first-child { font-size: 18px; }
-  .chi-siamo-metodo { gap: 12px; margin-top: 24px; padding: 24px 20px; }
-  .chi-siamo-metodo h2 { font-size: clamp(21px, 6.2vw, 26px); }
+  :root { --pad: 16px; --sezione: 44px; --vuoto: 6px; --dentro: 18px; }
+  p { text-wrap: pretty; }
+  h1 { font-size: clamp(28px, 8.5vw, 36px); }
+  h2, .titolone { font-size: clamp(20.5px, 6.5vw, 28px); }
+  h3 { font-size: 17px; }
+
+  /* menu: il tasto sta nell'angolo, dove lo cerca il pollice */
+  .site-nav { gap: 6px; }
+  .js .site-nav-toggle { order: 3; margin: 0 -10px 0 0; }
+  .site-nav-cta a { min-height: 44px; }
+  .js .site-nav-menu { padding-inline: 16px; }
+
+  /* apertura: titolo, due piani di finestre, testo e pulsanti */
+  .hero { padding-top: 20px; }
+  .hero-content { display: contents; }
+  .hero-content .eyebrow { order: 1; margin-bottom: 6px; }
+  .hero-content h1 { order: 2; margin-bottom: 0; }
+  .facciata { order: 3; height: clamp(224px, calc(100svh - 466px), 320px); margin-top: 16px; }
+  .hero-content > p:not(.eyebrow) { order: 4; margin-top: 14px; }
+  .hero-buttons { order: 5; gap: 8px; margin-top: 14px; padding-bottom: 0; }
+  .hero-buttons a { flex: 1 1 100%; min-height: 50px; }
+  .no-js .finestra:nth-child(5) { display: none; }
+  .no-js .site-nav-menu > a.solo-telefono { margin-top: 0; padding: 0 16px; }
+
+  /* chi siamo: la foto sta fra la prima frase e il resto, così il testo non è un muro */
+  .chi-siamo-presentazione { display: flex; flex-direction: column; align-items: stretch; gap: 0; margin-top: 12px; }
+  .chi-siamo-testo { display: contents; }
+  .chi-siamo-testo p:first-child { order: 1; font-size: 18px; line-height: 1.42; }
+  .chi-siamo-immagine { order: 2; height: 52vw; min-height: 0; margin: 16px 0; }
+  .chi-siamo-testo p + p { order: 3; margin-top: 0; }
+  .chi-siamo-metodo { grid-template-columns: 1fr; gap: 10px; margin-top: 22px; padding: 20px var(--dentro); }
+  .chi-siamo-metodo-heading { margin-right: 0; }
+  .chi-siamo-metodo h2 { font-size: clamp(20.5px, 6.2vw, 27px); }
   .chi-siamo-metodo-copy { padding: 0; }
+
+  /* servizi: finestra sopra, pannello sotto, come un piano del palazzo */
   .servizi-introduzione { margin-bottom: 16px; }
-  .piano, .piano:nth-child(n+3) { gap: 0; min-height: 0; }
-  .piano .servizio-foto, .piano:nth-child(n) .servizio-foto { order: 0; height: 168px; }
-  .servizio-panel { padding: 18px 20px 14px; border-radius: 0 0 var(--r) var(--r); }
-  .servizio-panel h2 { font-size: 21px; }
-  .servizio-panel p { margin: 8px 0 8px; }
-  .aree-province { padding-block: 24px; }
-  .aree-lista { gap: 26px; margin-top: 16px; }
-  .area-riga { grid-row: auto; grid-template-rows: none; gap: 10px; }
-  .area-card p { margin: 4px 0 2px; }
-  .aree-citta-lista { display: grid; grid-template-columns: 1fr 1fr; }
-  .aree-citta-lista a, .aree-citta-lista a + a { border: 0; font-size: 16px; }
-  .aree-citta-lista a:nth-child(even) { border-left: 1px solid var(--line-light); }
-  .aree-citta-lista a:nth-child(n+3) { border-top: 1px solid var(--line-light); }
+  .servizi-lista { gap: 10px; }
+  .piano, .piano:nth-child(n+3) { grid-template-columns: 1fr; gap: 0; min-height: 0; }
+  .piano .servizio-foto, .piano:nth-child(n) .servizio-foto { order: 0; height: 44vw; }
+  .servizio-panel { padding: 16px var(--dentro) 8px; border-radius: 0 0 var(--r) var(--r); }
+  .servizio-panel h2 { font-size: clamp(18px, 5.6vw, 21px); }
+  .servizio-panel p { margin: 8px 0 6px; }
+  .servizio-panel > a { padding: 11px 0; }
+  .servizio-panel > a::before { bottom: 7px; }
+
+  /* aree: nome e link sulla stessa riga, sotto ogni città è una finestra col suo davanzale */
+  .aree-province { padding: 22px var(--dentro) var(--dentro); }
+  .aree-lista { grid-template-columns: 1fr; gap: 18px; margin-top: 14px; }
+  .area-riga { grid-row: auto; grid-template-rows: none; gap: 12px; padding-top: 10px; border-top: 1px solid var(--line-light); }
+  .area-card { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+  .area-card h2 { font-size: 21px; }
+  .area-card > a { grid-area: 1 / 2; margin: 0; padding: 11px 0; font-size: 15px; }
+  .area-card > a::before { bottom: 8px; }
+  .area-card p { grid-column: 1 / -1; margin: 0; }
+  .aree-citta-lista { display: grid; grid-template-columns: 1fr 1fr; gap: var(--vuoto); background: none; border: 0; border-radius: 0; }
+  .aree-citta-lista a, .aree-citta-lista a + a { min-height: 48px; padding: 0 12px; font-size: 16px; background: var(--ink-soft); border: 0; border-bottom: 4px solid var(--accent); border-radius: var(--r) var(--r) 0 0; }
   .aree-citta-lista a:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .articoli-testa { margin-bottom: 16px; }
-  .articoli-gruppi button { padding: 0 11px; }
-  .articoli-lista { gap: 14px; }
-  .articolo { grid-template-columns: 112px 1fr; gap: 14px; }
-  .articolo-foto { height: 84px; }
-  .articoli-pagine { margin-top: 14px; }
-  .articoli-pagine button { width: 44px; height: 44px; }
-  .contatti-azioni a { width: 100%; }
-  .contatti-sidebar { grid-template-columns: 1fr 1fr; gap: 20px; }
-  .footer { padding-top: 28px; }
-  .footer__inner { gap: 28px 20px; }
-  .footer__contact, .footer__appointment { grid-column: 1 / -1; }
+
+  /* articoli: il primo è una finestra grande, gli altri righe di solo testo. Con un articolo resta la finestra */
+  .articoli-testa { flex-wrap: nowrap; margin-bottom: 16px; }
+  .articoli-gruppi { display: none; }
+  .articoli-scelta {
+    display: block; min-width: 0; max-width: 58%; min-height: 44px; padding: 0 34px 0 12px; appearance: none;
+    font: 500 16px/1.2 "Archivo", Arial, sans-serif; color: var(--ink); text-overflow: ellipsis;
+    border: 1px solid var(--line); border-radius: var(--r);
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%238f5a32' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 13px center;
+  }
+  .articoli-lista { grid-template-columns: 1fr; gap: 0; }
+  .articolo { display: block; padding: 13px 0; border-top: 1px solid var(--line); }
+  .articolo .articolo-foto { display: none; }
+  .articolo.primo { padding: 0 0 18px; border-top: 0; }
+  .articolo.primo .articolo-foto:has(img) { display: block; height: 56vw; margin-bottom: 12px; }
+  .articolo-testo h3 { font-size: 17px; }
+  .articolo.primo h3 { font-size: 21px; letter-spacing: -0.022em; }
+  .articolo-testo p { margin-top: 2px; }
+  .articoli-pagine { justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--line); }
+  .articoli-pagine button { width: 48px; height: 48px; }
+
+  /* contatti: un servizio per riga, le tre province affiancate */
+  .contatti { gap: 22px; }
+  .contatti-testo h2 { margin-bottom: 10px; }
+  .contatti-azioni a { width: 100%; min-height: 50px; }
+  .contatti-sidebar { grid-template-columns: 1fr; gap: 14px; }
+  .contatti-sidebar h3 { margin-bottom: 4px; }
+  .contatti-sidebar a { display: flex; align-items: center; min-height: 44px; padding: 6px 0; }
+  .contatti-sidebar-blocco:last-child ul { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 10px; }
+
+  /* fondo pagina: prima dove siamo, i link per ultimi */
+  .footer { margin: 28px var(--pad) var(--pad); padding: 20px var(--dentro) 14px; }
+  .footer__inner { gap: 20px 16px; }
+  .footer__contact, .footer__appointment { grid-column: 1 / -1; order: -1; }
+  .footer__links li + li { margin-top: 0; }
+  /* ogni link è alto almeno 44 px, da toccare col pollice; i margini in meno tengono la pagina corta */
+  .footer__links a { padding: 11px 0; }
+  .footer__links a::before, .footer__contact .office__row a::before { bottom: 9px; }
+  .office__row--email, .office__row--pec { margin-bottom: 0; }
+  .office__row--email svg, .office__row--pec svg { margin-top: 14px; }
+  .footer__contact .office__row a { padding: 12px 0 11px; }
+  .office--map { margin-top: 6px; }
+  .appointment__box div a { margin-top: -24px; padding: 24px 0 0; }
+  .footer__bottom a { margin-block: -11px; padding-block: 12px 11px; }
+  .footer__column > h3 { margin-bottom: 10px; }
+  .footer__column:not(.footer__contact, .footer__appointment) > h3 { margin-bottom: 0; }
+  .footer__map { height: 126px; }
+  .footer__bottom { row-gap: 24px; margin-top: 8px; }
+
+  /* il dito vede la stessa risposta che vede il mouse */
+  .aree-citta-lista a:active { color: var(--ink); }
+  .aree-citta-lista a:active::before { transform: none; }
+  .hero-buttons a:first-child:active, .contatti-azioni a:active { background: var(--ink); }
+  .hero-buttons a:nth-child(2):active { color: var(--white); background: var(--ink); }
 }
 
 @media (prefers-reduced-motion: reduce) {

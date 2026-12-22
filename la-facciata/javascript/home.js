@@ -23,7 +23,8 @@
   function facciata(el) {
     const tutte = tutti('.finestra', el);
     let finestre = [];
-    let base = []; // quanta parte della larghezza ha ogni finestra a riposo
+    let base = []; // quanta parte del suo piano ha ogni finestra a riposo
+    let piani = []; // sul PC un piano solo; da telefono due, uno sopra l'altro
     let quota = [];
     let vive = false; // risponde al mouse solo quando ha finito di aprirsi
     let pronte = false;
@@ -49,34 +50,47 @@
     function misura() {
       const css = getComputedStyle(document.documentElement);
       const stretto = innerWidth <= 760;
-      finestre = stretto ? tutte.slice(0, 4) : tutte;
-      base = stretto ? [0.1, 0.57, 0.1, 0.23] : [0.1, 0.48, 0.1, 0.22, 0.1];
+      finestre = tutte;
+      base = stretto ? [0.15, 0.8, 0.2, 0.63, 0.22] : [0.1, 0.48, 0.1, 0.22, 0.1];
+      piani = stretto ? [{ f: [1, 2], alto: 0.6 }, { f: [0, 3, 4], alto: 0.4 }] : [{ f: [0, 1, 2, 3, 4], alto: 1 }];
       const g = parseFloat(css.getPropertyValue('--vuoto')) || 10;
       const H = el.clientHeight;
-      m = { H, g, libero: el.clientWidth - g * (finestre.length - 1) };
+      m = { H, g };
+      let y = 0;
+      piani.forEach((p) => {
+        p.y = y;
+        p.h = (H - g * (piani.length - 1)) * p.alto;
+        p.libero = el.clientWidth - g * (p.f.length - 1);
+        y += p.h + g;
+      });
       // ogni finestra è larga come nel suo momento più largo; la foto dentro resta ferma e della stessa misura
       m.larghe = finestre.map((f, i) => {
-        const w = m.libero * Math.max(allarga(i)[i], 1 / finestre.length);
+        const p = piani.find((q) => q.f.includes(i));
+        const w = p.libero * Math.max(stretto ? base[i] : allarga(i)[i], 1 / p.f.length);
         f.style.width = w + 'px';
+        f.style.height = p.h + 'px';
         const img = f.firstElementChild;
         if (img) {
           const r = img.getAttribute('height') / img.getAttribute('width');
-          const iw = Math.max(w, H / r);
+          const iw = Math.max(w, p.h / r);
+          const fuoco = parseFloat((stretto && f.dataset.fuocoTelefono) || f.dataset.fuoco);
           img.style.width = iw + 'px';
           img.style.height = iw * r + 'px';
-          img.style.transform = `translate3d(${((w - iw) / 2).toFixed(1)}px,${(-(iw * r - H) * parseFloat(f.dataset.fuoco)).toFixed(1)}px,0)`;
+          img.style.transform = `translate3d(${((w - iw) / 2).toFixed(1)}px,${(-(iw * r - p.h) * fuoco).toFixed(1)}px,0)`;
         }
         return w;
       });
     }
     function disegna() {
-      let x = 0;
-      finestre.forEach((f, i) => {
-        const w = m.libero * quota[i];
-        const lato = (m.larghe[i] - w) / 2;
-        f.style.transform = `translate3d(${(x - lato).toFixed(2)}px,0,0)`;
-        f.style.clipPath = `inset(0px ${lato.toFixed(2)}px 0px ${lato.toFixed(2)}px round 3px 3px 0px 0px)`;
-        x += w + m.g;
+      piani.forEach((p) => {
+        let x = 0;
+        p.f.forEach((i) => {
+          const w = p.libero * quota[i];
+          const lato = (m.larghe[i] - w) / 2;
+          finestre[i].style.transform = `translate3d(${(x - lato).toFixed(2)}px,${p.y.toFixed(2)}px,0)`;
+          finestre[i].style.clipPath = `inset(0px ${lato.toFixed(2)}px 0px ${lato.toFixed(2)}px round 3px 3px 0px 0px)`;
+          x += w + m.g;
+        });
       });
     }
     function vai(a, durata, poi) {
@@ -92,7 +106,7 @@
       };
       raf = requestAnimationFrame(giro);
     }
-    const uguali = () => finestre.map(() => 1 / finestre.length);
+    const uguali = () => finestre.map((f, i) => 1 / piani.find((p) => p.f.includes(i)).f.length);
 
     misura();
     quota = fermo ? base.slice() : uguali();
@@ -183,7 +197,13 @@
     };
     bottone('Tutti', '');
     gruppi.forEach((g) => bottone(g, g));
-    if (gruppi.length > 1) document.querySelector('.articoli-testa').append(testa);
+    // da telefono i pulsanti diventano una tendina sola, accanto al titolo
+    const scelta = document.createElement('select');
+    scelta.className = 'articoli-scelta';
+    scelta.setAttribute('aria-label', 'Articoli per servizio');
+    scelta.append(new Option('Tutti', ''), ...gruppi.map((g) => new Option(g, g)));
+    scelta.addEventListener('change', () => { gruppo = scelta.value; pagina = 0; mostra(); });
+    if (gruppi.length > 1) document.querySelector('.articoli-testa').append(testa, scelta);
 
     const piede = document.createElement('div');
     piede.className = 'articoli-pagine';
@@ -192,7 +212,14 @@
     prima.addEventListener('click', () => { pagina--; mostra(); });
     dopo.addEventListener('click', () => { pagina++; mostra(); });
     // la lista tiene l'altezza della pagina più piena: cambiando gruppo o pagina quello che sta sotto non si sposta
-    function altezza(quanti) {
+    function altezza(quanti, piena) {
+      if (stretto.matches) {
+        // da telefono serve solo sfogliando: le frecce restano sotto il pollice
+        lista.style.minHeight = '';
+        if (piena && pagina === 0) lista._piena = lista.offsetHeight;
+        if (piena && pagina > 0 && lista._piena) lista.style.minHeight = lista._piena + 'px';
+        return;
+      }
       const riga = Math.max(...articoli.map((a) => a.offsetHeight)); // quelli nascosti valgono 0
       const css = getComputedStyle(lista);
       const colonne = css.gridTemplateColumns.split(' ').length;
@@ -200,21 +227,22 @@
       lista.style.minHeight = righe * riga + (righe - 1) * parseFloat(css.rowGap) + 'px';
     }
     function mostra() {
-      const quanti = stretto.matches ? 4 : 6;
+      const quanti = stretto.matches ? 3 : 6;
       // le frecce: accanto ai gruppi sul PC, sotto la lista sul telefono, a portata di pollice
       if (stretto.matches) lista.after(piede); else document.querySelector('.articoli-testa').append(piede);
       const scelti = articoli.filter((a) => !gruppo || a.dataset.gruppo === gruppo);
       const pagine = Math.ceil(scelti.length / quanti);
       pagina = stringi(pagina, 0, pagine - 1);
-      articoli.forEach((a) => { const i = scelti.indexOf(a); a.hidden = i < pagina * quanti || i >= (pagina + 1) * quanti; });
+      articoli.forEach((a) => { const i = scelti.indexOf(a); a.hidden = i < pagina * quanti || i >= (pagina + 1) * quanti; a.classList.toggle('primo', i === pagina * quanti); });
+      scelta.value = gruppo;
       Array.from(testa.children).forEach((b) => b.setAttribute('aria-pressed', b._valore === gruppo));
       piede.hidden = articoli.length <= quanti;
-      piede.style.display = piede.hidden ? 'none' : '';
+      piede.style.display = piede.hidden || (stretto.matches && pagine < 2) ? 'none' : '';
       piede.style.visibility = pagine > 1 ? '' : 'hidden';
       prima.disabled = pagina === 0;
       dopo.disabled = pagina === pagine - 1;
       piede.children[1].textContent = `${pagina + 1} / ${pagine}`;
-      altezza(quanti);
+      altezza(quanti, pagine > 1);
     }
     mostra();
     addEventListener('resize', mostra);

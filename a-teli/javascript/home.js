@@ -16,9 +16,15 @@
 
   /* ---------- I teli: una foto (o un pannello) divisa in strisce verticali ---------- */
   const numeri = (s) => s.split(',').map(Number);
+  /* da telefono la forma puo' essere un'altra: data-tel="cime;fondi;linea da cui si apre" */
+  const TEL = '(max-width: 700px)';
+  const datiTel = (el) => (el.dataset.tel && matchMedia(TEL).matches ? el.dataset.tel.split(';') : null);
+  const linea = (el) => +(datiTel(el)?.[2] ?? el.dataset.m);
   const forma = (el) => {
-    const t = numeri(el.dataset.t), b = numeri(el.dataset.b), w = 100 / t.length;
-    return t.map((v, i) => ({ l: w * i, r: w * (i + 1), t: v, b: 100 - b[i] }));
+    const tel = datiTel(el), t = numeri(tel ? tel[0] : el.dataset.t), b = numeri(tel ? tel[1] : el.dataset.b), w = 100 / t.length;
+    /* da telefono le foto toccano i bordi dello schermo: li' niente fessura */
+    const oltre = tel && t.length > 1 ? 0.6 : 0;
+    return t.map((v, i) => ({ l: w * i - (i ? 0 : oltre), r: w * (i + 1) + (i < t.length - 1 ? 0 : oltre), t: v, b: 100 - b[i] }));
   };
   const disegna = (el, teli, m, fessura = 1.5) => {
     const x = (v, s, f) => `calc(${v.toFixed(3)}% ${s} ${f}px)`;
@@ -74,6 +80,42 @@
   document.addEventListener('click', (e) => tendine.forEach((d) => { if (!d.contains(e.target)) d.open = false; }));
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tendine.forEach((d) => { if (d.open && innerWidth > 1100) { d.open = false; $('summary', d).focus(); } }); });
 
+  /* ---------- Solo telefono: forme proprie e servizi a quattro teli ----------
+     Le quattro foto stanno affiancate come una casa sola. Si tocca un telo o un titolo: quel telo si allarga e si alza, sotto si apre il suo testo.
+     Senza JavaScript i servizi restano uno sotto l'altro, completi. */
+  gsap.matchMedia().add(TEL, () => {
+    const formati = $$('[data-tel]'), prima = formati.map((el) => el.style.clipPath);
+    formati.forEach((el) => disegna(el, forma(el), linea(el)));
+
+    const elenco = $('.servizi-lista'), schede = $$('.servizio-card', elenco);
+    const pezzi = schede.map((scheda, i) => {
+      const foto = $('.servizio-foto', scheda), pannello = $('.servizio-panel', scheda), titolo = $('h2', pannello);
+      const tasto = document.createElement('button'), corpo = document.createElement('div'), dentro = document.createElement('div');
+      tasto.type = 'button'; tasto.append(...titolo.childNodes); titolo.append(tasto);
+      corpo.className = 'servizio-corpo'; corpo.id = `servizio-corpo-${i}`; tasto.setAttribute('aria-controls', corpo.id);
+      dentro.append(...[...pannello.children].filter((el) => el !== titolo)); corpo.append(dentro); pannello.append(corpo);
+      const apri = () => scegli(i);
+      tasto.addEventListener('click', apri); foto.addEventListener('click', apri);
+      return { scheda, foto, pannello, titolo, tasto, corpo, dentro, apri };
+    });
+    const scegli = (n) => {
+      elenco.style.gridTemplateColumns = pezzi.map((_, i) => (i === n ? '4.6fr' : '1fr')).join(' ');
+      pezzi.forEach((p, i) => {
+        p.scheda.classList.toggle('aperta', i === n); p.tasto.setAttribute('aria-expanded', i === n);
+        p.foto.style.setProperty('--passo', Math.abs(i - n));
+      });
+    };
+    elenco.classList.add('a-teli'); scegli(0);
+    return () => {
+      formati.forEach((el, i) => { el.style.clipPath = prima[i]; });
+      elenco.classList.remove('a-teli'); elenco.style.gridTemplateColumns = '';
+      pezzi.forEach((p) => {
+        p.foto.removeEventListener('click', p.apri); p.foto.style.removeProperty('--passo'); p.scheda.classList.remove('aperta');
+        p.titolo.append(...p.tasto.childNodes); p.tasto.remove(); p.pannello.append(...p.dentro.childNodes); p.corpo.remove();
+      });
+    };
+  });
+
   /* ---------- Articoli: il primo resta, gli altri quattro alla volta ---------- */
   const lista = $('.articoli-lista'), altri = $$('.articolo', lista).slice(1), PER_VOLTA = 4;
   let alCambio = () => {};
@@ -98,7 +140,8 @@
   /* ---------- Tutto il movimento, solo se non e' chiesto di ridurlo ----------
      Ogni elemento si apre quando entra nello schermo, da sopra o da sotto, e poi resta fermo.
      Si richiude solo quando e' uscito del tutto: chi torna indietro lo ritrova vivo. */
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', (ctx) => {
+  gsap.matchMedia().add({ moto: '(prefers-reduced-motion: no-preference)', tel: TEL }, (ctx) => {
+    if (!ctx.conditions.moto) return;
     const vivi = new Map();
     /* conta la posizione dell'elemento intero: IntersectionObserver guarderebbe solo la parte non ritagliata e lo aprirebbe tardi */
     const barra = $('.site-nav');
@@ -124,7 +167,7 @@
     const originali = new Map();
     const telo = (el, modo, opzioni) => {
       originali.set(el, el.style.clipPath);
-      const fine = forma(el), m = +el.dataset.m, inizio = fine.map((q) => chiusi[modo](q, m));
+      const fine = forma(el), m = linea(el), inizio = fine.map((q) => chiusi[modo](q, m));
       const ora = inizio.map((q) => ({ ...q }));
       const mostra = () => disegna(el, ora, m);
       const tl = gsap.timeline({ paused: true, onUpdate: mostra });

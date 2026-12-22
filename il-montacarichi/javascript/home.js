@@ -19,18 +19,69 @@
 
   /* Menu */
   const nav = $('.site-nav'), tasto = $('.site-nav-toggle');
+  const velo = document.createElement('div');
+  velo.className = 'velo';
+  nav.after(velo);
+  let chiusura = 0;
   function menu(apri) {
-    nav.classList.toggle('is-open', apri);
+    const era = nav.classList.contains('is-open') && !nav.classList.contains('chiude');
+    if (era === apri) return;
+    clearTimeout(chiusura);
+    nav.classList.remove('chiude');
     tasto.setAttribute('aria-expanded', String(apri));
     tasto.setAttribute('aria-label', apri ? 'Chiudi il menu' : 'Apri il menu');
     document.body.style.overflow = apri ? 'hidden' : '';
-    if (!apri) $$('details[open]', nav).forEach((d) => d.removeAttribute('open'));
+    const via = () => {
+      nav.classList.remove('is-open', 'chiude');
+      $$('details[open]', nav).forEach((d) => d.removeAttribute('open'));
+    };
+    if (apri) nav.classList.add('is-open');
+    else if (fermo || innerWidth > 999) via();
+    else { nav.scrollTop = 0; nav.classList.add('chiude'); chiusura = setTimeout(via, 230); }
   }
-  tasto.addEventListener('click', () => menu(!nav.classList.contains('is-open')));
-  nav.addEventListener('click', (e) => { if (e.target.closest('a')) menu(false); });
-  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) menu(false); });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') menu(false); });
+  tasto.addEventListener('click', () => menu(!nav.classList.contains('is-open') || nav.classList.contains('chiude')));
+  nav.addEventListener('click', (e) => { if (e.target.closest('a')) { menu(false); $$('details[open]', nav).forEach((d) => d.removeAttribute('open')); } });
+  document.addEventListener('click', (e) => { if (!nav.contains(e.target)) { menu(false); $$('details[open]', nav).forEach((d) => d.removeAttribute('open')); } });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { menu(false); $$('details[open]', nav).forEach((d) => d.removeAttribute('open')); } });
   addEventListener('resize', () => { if (innerWidth > 999 && nav.classList.contains('is-open')) menu(false); });
+
+  /* Servizi da telefono: quattro piani, uno aperto. Da PC il tasto non c'e' e le schede restano intere */
+  const schede = $$('.servizio-card'), telefono = matchMedia('(max-width: 700px)');
+  const foto = schede.map((s) => $('.finestra img', s)), intere = foto.map((f) => f.sizes);
+  /* il piano chiuso carica solo la foto piccola */
+  const taglia = () => foto.forEach((f, i) => {
+    const giusta = telefono.matches && !schede[i].classList.contains('aperta') ? '110px' : intere[i];
+    if (f.sizes !== giusta) f.sizes = giusta;
+  });
+  function misura() {
+    taglia();
+    schede.forEach((s) => s.style.removeProperty('--alta'));
+    if (!telefono.matches) return;
+    const alte = schede.map((s) => $('.vai', s).offsetTop + $('.vai', s).offsetHeight + 10);
+    schede.forEach((s, i) => s.style.setProperty('--alta', alte[i] + 'px'));
+  }
+  const piani = schede.map((s) => {
+    const t = document.createElement('button');
+    t.type = 'button';
+    t.className = 'piano';
+    t.setAttribute('aria-label', $('h2', s).textContent.trim());
+    t.addEventListener('click', () => {
+      if (s.classList.contains('aperta')) return;
+      /* il titolo toccato deve restare sullo schermo anche quando si chiude il piano di sopra */
+      const prima = schede.find((x) => x.classList.contains('aperta'));
+      const sopra = prima && schede.indexOf(prima) < schede.indexOf(s) ? prima.offsetHeight - 76 : 0;
+      const arrivo = s.getBoundingClientRect().top - sopra;
+      schede.forEach((x, i) => { x.classList.toggle('aperta', x === s); piani[i].setAttribute('aria-expanded', String(x === s)); });
+      taglia();
+      if (arrivo < 76) scrollBy({ top: arrivo - 76, behavior: fermo ? 'auto' : 'smooth' });
+    });
+    t.setAttribute('aria-expanded', String(s.classList.contains('aperta')));
+    s.prepend(t);
+    return t;
+  });
+  misura();
+  document.fonts.ready.then(misura);
+  addEventListener('resize', misura);
 
   /* Cabina dei contatti: si sposta sulla voce sotto il mouse */
   $$('.contatti-sidebar ul').forEach((ul) => {
@@ -118,7 +169,12 @@
       const fine = Math.min(primo + n, tutti.length);
       /* l'ultimo gruppo può essere più corto: lo spazio resta quello del gruppo di prima */
       if (primo) art.style.minHeight = art.offsetHeight + 'px';
-      tutti.forEach((a, k) => { a.hidden = k < primo || k >= fine; });
+      tutti.forEach((a, k) => {
+        a.hidden = k < primo || k >= fine;
+        /* da telefono il primo del gruppo sta in grande */
+        a.classList.toggle('primo', k === primo);
+        $('img', a).sizes = k === primo && stretto.matches ? '92vw' : '132px';
+      });
       tasti.hidden = tutti.length <= n;
       conto.textContent = `${primo + 1}-${fine} di ${tutti.length}`;
       indietro.setAttribute('aria-disabled', String(primo === 0));

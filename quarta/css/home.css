@@ -1,0 +1,465 @@
+/* Home, versione 4. A teli, col menu e i servizi da PC del montacarichi e i servizi da telefono della facciata.
+   Vale solo per index.html: le altre pagine usano ancora style.css.
+   Pezzi: Resizable Navbar e Card Hover Effect (Aceternity UI), Blur Fade (Magic UI, MIT), Staggered Menu e Scroll Expand
+   (React Bits, MIT + Commons Clause, Copyright (c) 2026 David Haz: testo in javascript/LICENZE.txt), piu' i pezzi di "A teli". */
+@font-face {
+  font-family: "Afacad Flux";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("../fonts/afacad-flux-latin.woff2") format("woff2");
+}
+/* Riserva con le stesse proporzioni: quando arriva il carattere la pagina non salta */
+@font-face {
+  font-family: "Riserva";
+  src: local("Arial");
+  size-adjust: 91%;
+  ascent-override: 105%;
+  descent-override: 32%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --ink: #17222d;
+  --ink-soft: #344554;
+  --white: #fff;
+  --paper: #f6f1ea;
+  --paper-warm: #eee3d5;
+  --accent-dark: #8f5a32;
+  --accent-soft: #d9b78e;
+  --filo: rgba(23, 34, 45, .18);
+  --filo-chiaro: rgba(255, 255, 255, .22);
+  --lato: max(60px, calc((100vw - 1200px) / 2));
+  --aria: 72px;
+  --menu: 80px;
+  --barra: #24323f;
+  /* angoli: tondo per pannelli e finestre, angolo per quello grande in alto a destra. I pulsanti sono a pillola come nel menu */
+  --tondo: 22px;
+  --angolo: 72px;
+  --sporge: min(var(--lato), 60px);
+  --esce: cubic-bezier(.16, 1, .3, 1);
+  --piega: cubic-bezier(.76, 0, .24, 1);
+  --posa: cubic-bezier(.2, .7, .2, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html { scroll-behavior: smooth; scroll-padding-top: calc(var(--menu) + 20px); -webkit-text-size-adjust: 100%; }
+/* un fondo solo per tutta la parte chiara: dal bianco al beige, senza tagli fra una sezione e l'altra */
+body { font: 400 17px/1.5 "Afacad Flux", "Riserva", sans-serif; color: var(--ink-soft); background: linear-gradient(var(--white) 18%, var(--paper) 45%, var(--paper-warm) 85%) var(--paper); overflow-x: clip; }
+img, iframe, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+ul { list-style: none; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent-soft); outline-offset: 3px; }
+.chi-siamo :focus-visible, .servizi :focus-visible, .articoli :focus-visible, .contatti :focus-visible { outline-color: var(--accent-dark); }
+
+h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap: balance; }
+.chi-siamo h2, .contatti h2, .titolo-sezione { font-size: clamp(30px, 2.8vw, 38px); line-height: 1.08; letter-spacing: -.022em; }
+.titolo-sezione { text-transform: lowercase; }
+.titolo-sezione:not(.diviso)::first-letter, .titolo-sezione .prima::first-letter { text-transform: uppercase; }
+.eyebrow { font-weight: 600; color: var(--accent-dark); margin-bottom: 8px; }
+
+/* Foto a teli: la forma a riposo sta nell'HTML, home.js la muove */
+/* in alto i teli restano a scalini, in basso prendono l'angolo tondo degli altri pezzi */
+.teli { overflow: hidden; border-radius: 0 0 var(--tondo) var(--tondo); }
+.teli img { width: 100%; height: 100%; object-fit: cover; }
+
+/* Link: Line Hover Styles, "Metis" (Codrops, MIT) */
+.servizio-panel a, .area-card a, .footer__links a, .office a, .appointment__box div a { position: relative; }
+.servizio-panel a, .area-card a { display: inline-block; font-weight: 600; color: var(--accent-dark); padding: 10px 0 6px; }
+.servizio-panel a::before, .area-card a::before, .footer__links a::before, .office a::before, .appointment__box div a::before, .site-nav-menu > a::before {
+  content: ""; position: absolute; left: 0; bottom: 4px; width: 100%; height: 2px; background: currentColor;
+  transform: scaleX(0); transform-origin: 100% 50%; transition: transform .3s var(--esce);
+}
+.servizio-panel a::before, .area-card a::before { transform: none; }
+.servizio-panel a:hover::before, .area-card a:hover::before { animation: riga .6s var(--esce); }
+@keyframes riga { 0% { transform: scaleX(1); transform-origin: 100% 50%; } 45% { transform: scaleX(0); transform-origin: 100% 50%; } 46% { transform: scaleX(0); transform-origin: 0 50%; } 100% { transform: scaleX(1); transform-origin: 0 50%; } }
+.footer__links a:hover::before, .office a:hover::before, .appointment__box div a:hover::before, .site-nav-menu > a:hover::before { transform: scaleX(1); transform-origin: 0 50%; }
+
+/* Pulsanti: la forma del menu, il colore entra come un telo, da sinistra */
+.hero-buttons a, .site-nav-cta a, .contatti-azioni a, .articolo-testo a {
+  border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px; font-weight: 600; line-height: 1.2; white-space: nowrap;
+  background: linear-gradient(var(--sopra), var(--sopra)) 0 0 / 0 100% no-repeat var(--sotto); transition: background-size .3s var(--esce), color .3s;
+}
+.hero-buttons a:hover, .site-nav-cta a:hover, .contatti-azioni a:hover, .articolo-testo a:hover { background-size: 100% 100%; }
+.hero-buttons a:active, .site-nav-cta a:active, .contatti-azioni a:active, .articolo-testo a:active { translate: 0 1px; }
+.hero-buttons a:first-child, .site-nav-cta a:first-child { --sotto: var(--accent-soft); --sopra: #fff; color: var(--ink); }
+.hero-buttons a:last-child, .site-nav-cta a:last-child { --sotto: transparent; --sopra: #fff; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .45); }
+.hero-buttons a:last-child:hover, .site-nav-cta a:last-child:hover { color: var(--ink); }
+.contatti-azioni a, .articolo-testo a { --sotto: var(--accent-dark); --sopra: var(--ink); color: #fff; }
+
+/* MENU: la barra staccata del montacarichi (Resizable Navbar). Scorrendo si stringe un poco */
+.site-nav { position: fixed; top: 12px; left: 0; right: 0; z-index: 100; width: calc(100% - 80px); max-width: 1200px; height: 62px; margin: 0 auto; padding: 0 10px 0 24px; border-radius: 20px; background: var(--barra); color: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .16); display: flex; align-items: center; gap: 26px; transition: max-width .6s var(--piega), height .6s var(--piega), box-shadow .6s; }
+.site-nav.stretta { max-width: 1060px; height: 56px; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 12px 32px rgba(23, 34, 45, .28); }
+.site-nav-logo { margin-right: auto; }
+.site-nav-logo img { width: auto; height: 42px; }
+.site-nav-menu { display: flex; align-items: center; gap: 26px; }
+.menu-preventivo { display: none; }
+.site-nav-menu > a, .site-nav-menu summary { position: relative; padding: 10px 0; cursor: pointer; list-style: none; white-space: nowrap; transition: color .3s; }
+.site-nav-menu summary::-webkit-details-marker { display: none; }
+.site-nav-menu summary::after { content: ""; display: inline-block; width: 7px; height: 7px; margin: 0 0 4px 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .3s var(--esce); }
+.site-nav-dropdown[open] summary::after { transform: translateY(4px) rotate(225deg); }
+.site-nav-dropdown { position: relative; }
+.site-nav :focus-visible { border-radius: 10px; }
+.site-nav-cta a:focus-visible, .site-nav-menu > .menu-preventivo:focus-visible { border-radius: 999px; }
+.site-nav-cta { display: flex; gap: 8px; }
+.site-nav-cta a { min-height: 42px; padding: 0 20px; }
+.site-nav-toggle, .anta { display: none; }
+
+/* APERTURA */
+.hero {
+  position: relative; z-index: 1; background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% calc(100% - 128px) no-repeat; color: var(--paper-warm); padding: var(--menu) var(--lato) 0;
+  display: grid; grid-template: "testo casa" / 1fr calc(min(44vw, 600px) - var(--sporge)); height: min(100svh, 650px); min-height: 530px;
+}
+/* il blu non finisce di netto: passa per il blu chiaro, il bronzo e il beige, come il cielo la sera */
+.hero::after {
+  content: ""; position: absolute; z-index: -1; inset: calc(100% - 130px) 0 auto; height: 220px;
+  background: linear-gradient(var(--ink) 4%, #24323f 18%, var(--ink-soft) 31%, #6f6f70 45%, #a89a8a 57%, #d6c5b0 70%, var(--paper-warm) 82%, rgba(246, 241, 234, .6) 92%, rgba(255, 255, 255, 0));
+}
+.hero-content { grid-area: testo; align-self: center; padding: 0 24px 0 0; }
+.hero .eyebrow { color: var(--accent-soft); margin-bottom: 12px; }
+.hero h1 { color: #fff; font-size: clamp(38px, 3.9vw, 54px); line-height: 1.03; letter-spacing: -.03em; }
+.hero-content > p:not(.eyebrow) { max-width: 27em; margin: 18px 0 26px; font-size: 18px; }
+.hero-buttons { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-casa { grid-area: casa; position: relative; margin: 16px calc(var(--sporge) * -1) -56px 0; }
+.hero-foto { position: absolute; inset: 0; border-radius: 0 0 var(--tondo) var(--tondo); overflow: hidden; }
+.hero-foto img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 34%; }
+.hero-colmo { position: absolute; inset: 0 0 24px; background: #b87945; }
+
+/* Le sezioni chiare hanno aria solo sotto: fra una e l'altra c'e' una distanza sola */
+
+/* CHI SIAMO E METODO */
+.chi-siamo { padding: 104px var(--lato) var(--aria); display: grid; grid-template-columns: min(400px, 36vw) minmax(0, 1fr); column-gap: clamp(36px, 5vw, 72px); }
+.chi-siamo-presentazione { display: contents; }
+.chi-siamo-immagine { grid-area: 1 / 1 / 3 / 2; }
+.chi-siamo-immagine .teli { height: 100%; min-height: 440px; max-height: 560px; }
+.chi-siamo-testo { grid-area: 1 / 2; }
+.chi-siamo h2 { margin-bottom: 14px; }
+.chi-siamo-testo > p + p, .chi-siamo-metodo-copy p + p { margin-top: 10px; }
+.chi-siamo-metodo { grid-area: 2 / 2; margin-top: 24px; padding-top: 22px; border-top: 1px solid var(--filo); }
+.chi-siamo-metodo h2 { font-size: clamp(26px, 2.1vw, 30px); margin-bottom: 10px; }
+
+/* SERVIZI, da PC: le quattro finestre del montacarichi, sfalsate. Il pannello bianco sale solo dietro quella indicata (Card Hover Effect) */
+.servizi { padding: 0 var(--lato) var(--aria); }
+.servizi-introduzione { margin-bottom: 20px; }
+.servizio-foto { position: relative; overflow: hidden; background: var(--paper-warm); }
+.servizio-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.servizio-foto-casa img { object-position: 42% 50%; }
+.servizio-foto-facciata img { object-position: 50% 20%; }
+.servizio-panel h2 { font-size: 23px; line-height: 1.12; letter-spacing: -.015em; margin-bottom: 8px; }
+.servizio-panel p { font-size: 16px; line-height: 1.45; margin-bottom: 4px; }
+@media (min-width: 701px) {
+  .servizi-lista { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 -12px; padding-bottom: 28px; }
+  .servizio-card { position: relative; padding: 12px 12px 18px; border-radius: var(--tondo); border-top-right-radius: 80px; overflow: hidden; }
+  .servizio-card::before { content: ""; position: absolute; inset: 0; background: #fff; transform: translateY(101%); transition: transform .45s var(--piega); }
+  .servizio-card:nth-child(even) { top: 28px; }
+  .servizio-card:focus-within::before { transform: none; }
+  .servizio-foto { height: 270px; border-radius: 14px; border-top-right-radius: var(--angolo); }
+  .servizio-panel { position: relative; padding: 16px 8px 0; }
+}
+@media (hover: hover) and (min-width: 701px) { .servizio-card:hover::before { transform: none; } }
+
+/* ARTICOLI: una fascia bassa col piu' nuovo, foto e pannello bianco appoggiato sopra. Gli altri sono solo titoli, sotto il loro servizio */
+.articoli { padding: 0 var(--lato) var(--aria); }
+.articoli > .titolo-sezione { margin-bottom: 16px; }
+.articolo { display: grid; grid-template-columns: repeat(12, 1fr); align-items: center; }
+.articolo-foto { grid-area: 1 / 1 / 2 / 7; height: 168px; border-radius: var(--tondo); }
+.articolo:last-child .articolo-foto { height: 210px; }
+.articolo-foto img { object-position: 50% 0; }
+.articolo-testo { position: relative; grid-area: 1 / 6 / 2 / 13; display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 28px; padding: 26px 34px; border-radius: var(--tondo); border-top-right-radius: var(--angolo); background: #fff; }
+.articolo h3 { font-size: 27px; line-height: 1.12; letter-spacing: -.02em; }
+.articolo-testo p { grid-row: 2; margin-top: 4px; }
+.articolo-testo a { grid-area: 1 / 2 / 3 / 3; }
+/* le colonne sono tante quanti i servizi che hanno articoli: con uno solo la riga e' larga quanto la pagina */
+.articoli-indice { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 0 28px; margin-top: 22px; }
+.articoli-gruppo { position: relative; }
+.articoli-gruppo summary { list-style: none; padding-bottom: 8px; font-size: 18px; font-weight: 600; line-height: 1.3; color: var(--ink); }
+.articoli-gruppo summary::-webkit-details-marker { display: none; }
+.articoli-gruppo li a { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 6px 4px 6px 0; font-size: 16px; line-height: 1.25; border-top: 1px solid var(--filo); background: linear-gradient(var(--accent-dark), var(--accent-dark)) 0 0 / 0 100% no-repeat; transition: background-size .3s var(--esce), color .2s, padding .3s var(--esce); }
+.articoli-gruppo li a::after { content: ""; flex: none; width: 7px; height: 7px; border: solid var(--accent-dark); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: border-color .2s; }
+.articoli-gruppo li a:hover, .articoli-gruppo li a:focus-visible { background-size: 100% 100%; color: #fff; padding-inline: 12px; }
+.articoli-gruppo li a:hover::after, .articoli-gruppo li a:focus-visible::after { border-color: #fff; }
+/* oltre i tre titoli: il conto e il tasto stanno sulla riga del servizio, senza aggiungere altezza */
+.articoli-altri { display: flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink-soft); }
+.articoli-altri b { font-weight: 600; color: var(--accent-dark); }
+.articoli-altri::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid var(--accent-dark); border-width: 0 2px 2px 0; transform: rotate(-45deg); }
+@media (min-width: 701px) {
+  .articoli-altri { position: absolute; top: -10px; right: 0; min-height: 44px; }
+  .articoli-altri b { display: none; }
+  .articoli-altri:hover { color: var(--accent-dark); }
+  .js .articoli-gruppo summary { pointer-events: none; }
+}
+
+/* le classi degli edifici partono da .casa: cosi' valgono anche per le copie fatte con <use> */
+/* AREE: un pannello blu, e sopra le case e i palazzi delle tre province */
+.aree { padding: 0 var(--lato) var(--aria); }
+.aree-province { position: relative; }
+.aree-province > .titolo-sezione { position: absolute; left: 0; top: 0; }
+.case { display: block; max-width: none; }
+.casa .m { fill: var(--ink); } .casa .d { fill: var(--ink-soft); } .casa .t { fill: #b87945; }
+.casa .v { fill: var(--ink-soft); } .casa .w { fill: var(--ink); } .casa .l { fill: var(--accent-soft); }
+.casa .r { fill: none; stroke: var(--accent-soft); stroke-width: 1.2; } .casa .p { fill: none; stroke: #b87945; stroke-width: 1.6; }
+.aree-case .case { width: 100%; height: auto; margin-bottom: -1px; }
+.case-tel { display: none; }
+.aree-lista { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--ink); color: var(--paper-warm); padding: 24px 0 20px; border-radius: 0 0 var(--tondo) var(--tondo); }
+.area-riga { padding: 0 28px; display: flex; flex-direction: column; }
+.area-riga + .area-riga { box-shadow: inset 1px 0 var(--filo-chiaro); }
+.area-card { display: contents; }
+.area-card h2 { color: #fff; font-size: 24px; line-height: 1.1; letter-spacing: -.015em; margin-bottom: 6px; }
+.area-card p { font-size: 16px; line-height: 1.45; min-height: 2.9em; margin-bottom: 12px; }
+@media (max-width: 1360px) { .area-card p { min-height: 4.35em; } }
+.area-card a { order: 5; align-self: flex-start; margin-top: 8px; color: var(--accent-soft); }
+.aree-citta-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.aree-citta-lista a:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.aree-citta-lista a { border-radius: 10px; display: flex; align-items: center; justify-content: space-between; min-height: 44px; padding: 0 14px; font-weight: 500; color: #fff; background: linear-gradient(var(--accent-soft), var(--accent-soft)) 0 0 / 0 100% no-repeat var(--ink-soft); transition: background-size .3s var(--esce), color .2s; }
+.aree-citta-lista a::after { content: ""; width: 7px; height: 7px; border: solid var(--accent-soft); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: border-color .2s; }
+.aree-citta-lista a:hover, .aree-citta-lista a:focus-visible { background-size: 100% 100%; color: var(--ink); }
+.aree-citta-lista a:hover::after, .aree-citta-lista a:focus-visible::after { border-color: var(--ink); }
+
+/* CONTATTI */
+.contatti { position: relative; z-index: 0; padding: 0 var(--lato) 196px; display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(36px, 6vw, 88px); }
+.contatti-testo > p:not(.eyebrow) { max-width: 30em; margin: 12px 0 20px; }
+.contatti-sidebar { display: grid; grid-template-columns: 1.5fr 1fr; gap: 3px 32px; align-content: start; }
+.contatti-sidebar h3 { font-size: 21px; line-height: 1.1; margin-bottom: 8px; }
+.contatti-sidebar li a { display: block; padding: 9px 0; font-size: 16px; line-height: 1.25; color: var(--ink); border-top: 1px solid var(--filo); background: linear-gradient(var(--accent-dark), var(--accent-dark)) 0 0 / 0 100% no-repeat; transition: background-size .3s var(--esce), color .2s, padding-left .3s var(--esce); }
+.contatti-sidebar li a:hover { background-size: 100% 100%; color: #fff; padding-left: 12px; }
+
+/* la via di case, di sera, apre il fondo pagina */
+.contatti::after {
+  content: ""; position: absolute; z-index: -1; inset: auto 0 -1px; height: 190px;
+  background: linear-gradient(rgba(238, 227, 213, 0), #d6c5b0 28%, #a89a8a 47%, #6f6f70 62%, var(--ink-soft) 77%, #24323f 89%, var(--ink));
+}
+.contatti-case { position: absolute; left: 0; right: 0; bottom: -1px; height: 150px; overflow: hidden; }
+.contatti-case .case { position: absolute; left: 50%; bottom: 0; width: 2850px; height: 150px; transform: translateX(-50%); }
+
+/* FONDO PAGINA */
+.footer { background: var(--ink); color: var(--paper-warm); padding: 40px var(--lato) 14px; font-size: 16px; line-height: 1.45; }
+.footer h3, .footer h4 { color: #fff; }
+.footer h3 { font-size: 21px; line-height: 1.1; margin-bottom: 12px; }
+.footer h4 { font-size: 17px; }
+.footer__inner { display: grid; grid-template-columns: auto auto 1fr 318px; gap: 32px clamp(24px, 3vw, 40px); }
+.footer__inner > * { min-width: 0; }
+.footer__links a, .appointment__box div a { display: inline-block; padding: 5px 0; }
+.office a { display: inline-block; padding: 2px 0 4px; }
+.footer__contact { display: grid; grid-template-columns: 1.25fr 1fr; column-gap: 28px; align-content: start; }
+.footer__contact h3 { grid-column: 1 / -1; }
+.office__row { display: grid; grid-template-columns: 20px 1fr; gap: 10px; align-items: center; min-height: 36px; padding: 2px 0; }
+.office__row svg { width: 18px; height: 18px; color: var(--accent-soft); }
+.footer__map { border-radius: var(--tondo); overflow: hidden; margin-top: 8px; height: 190px; background: var(--ink-soft); }
+.footer__map iframe { width: 100%; height: 100%; }
+.appointment__text { margin-bottom: 8px; }
+.appointment__box { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: center; margin-top: 12px; }
+.appointment__icon { border-radius: 50%; width: 44px; height: 44px; display: grid; place-items: center; background: var(--accent-soft); color: var(--ink); }
+.appointment__icon svg { width: 19px; height: 19px; }
+.appointment__box h4 { line-height: 1.2; }
+.appointment__box div a { overflow-wrap: anywhere; padding: 1px 0 4px; }
+.footer__bottom { margin-top: 24px; padding-top: 8px; border-top: 1px solid var(--filo-chiaro); display: flex; justify-content: flex-end; }
+.footer__firma { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; }
+.footer__firma img { width: 84px; height: auto; }
+
+/* PC: tendine del menu */
+@media (min-width: 1101px) {
+  .site-nav-dropdown-panel { position: absolute; top: calc(100% + 18px); right: -24px; min-width: 310px; padding: 10px; border-radius: var(--tondo); background: var(--barra); box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 16px 42px rgba(23, 34, 45, .28); animation: scende .35s var(--esce); }
+  .site-nav-dropdown-panel-aree { min-width: 200px; }
+  .site-nav-dropdown-panel a { display: block; padding: 10px 14px; border-radius: 12px; white-space: nowrap; transition: background-color .3s; }
+  .site-nav-dropdown-panel a:hover, .site-nav-dropdown-panel a:focus-visible { background: rgba(255, 255, 255, .12); }
+  .site-nav-dropdown-panel strong { font-weight: inherit; }
+  @keyframes scende { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}
+
+/* MENU da telefono e tavoletta. La barra non si muove e la pagina nemmeno: il pannello sale dal fondo dello schermo,
+   dietro due ante (Staggered Menu), e si ferma sulla barra. Alto quanto le sue voci, non a tutto schermo */
+@media (max-width: 1100px) {
+  :root { --lato: 40px; --menu: 74px; }
+  .site-nav, .site-nav.stretta { top: 8px; width: calc(100% - 20px); max-width: none; height: 56px; padding: 0 6px 0 16px; gap: 8px; }
+  .site-nav > * { position: relative; z-index: 3; }
+  .site-nav-logo img { height: 38px; }
+  .site-nav-cta { order: 2; }
+  .site-nav-cta a { min-height: 44px; padding: 0 18px; }
+  .site-nav-toggle { order: 3; display: grid; place-content: center; gap: 6px; width: 46px; height: 46px; }
+  .site-nav-toggle span { width: 22px; height: 2px; border-radius: 2px; background: currentColor; transition: transform .35s var(--piega), opacity .2s; }
+  .menu-aperto .site-nav-toggle span:nth-child(1) { transform: translateY(8px) rotate(45deg); }
+  .menu-aperto .site-nav-toggle span:nth-child(2) { opacity: 0; }
+  .menu-aperto .site-nav-toggle span:nth-child(3) { transform: translateY(-8px) rotate(-45deg); }
+
+  .js .anta, .js .site-nav-menu { position: absolute; inset: 0 0 auto; display: block; border-radius: 20px; transform: translateY(100dvh); visibility: hidden; transition: transform .35s var(--piega), visibility 0s .35s; }
+  .js .anta { z-index: 1; height: 0; }
+  .js .anta-1 { background: #b87945; }
+  .js .anta-2 { background: var(--paper-warm); }
+  .js .site-nav-menu { z-index: 2; max-height: calc(100dvh - 16px); overflow-y: auto; overscroll-behavior: contain; padding: 60px 16px 14px; background: var(--barra); box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 16px 42px rgba(23, 34, 45, .3); }
+  .menu-aperto .anta, .menu-aperto .site-nav-menu { transform: none !important; visibility: visible !important; transition: transform .65s var(--piega), visibility 0s !important; }
+  .menu-aperto .anta-2 { transition-delay: .09s, 0s !important; }
+  .menu-aperto .site-nav-menu { transition-delay: .18s, 0s !important; }
+  .site-nav-menu > a, .site-nav-menu summary { display: flex; align-items: center; justify-content: space-between; min-height: 52px; padding: 8px 0; font-size: 20px; font-weight: 500; line-height: 1.2; border-top: 1px solid var(--filo-chiaro); }
+  .site-nav-menu summary::after { margin: 0 4px 4px 9px; }
+  .site-nav-menu > a::before { content: none; }
+  .site-nav-dropdown-panel { padding: 0 0 10px; }
+  .site-nav-dropdown-panel a { display: flex; align-items: center; min-height: 44px; padding: 6px 0; font-size: 17px; color: var(--paper-warm); }
+  .site-nav-dropdown-panel strong { font-weight: inherit; }
+  .site-nav-menu > .menu-preventivo { display: flex; justify-content: center; min-height: 48px; margin-top: 8px; padding: 0 20px; font-size: 18px; font-weight: 600; border: 0; border-radius: 999px; background: var(--accent-soft); color: var(--ink); }
+  .site-nav-cta a:first-child { display: none; }
+  .site-nav-cta a:last-child { --sotto: var(--accent-soft); color: var(--ink); box-shadow: none; }
+  /* senza JavaScript il menu resta in pagina, sotto la barra */
+  .no-js .site-nav { position: static; width: 100%; height: auto; flex-wrap: wrap; padding: 8px 16px 14px; border-radius: 0; }
+  .no-js .site-nav-toggle { display: none; }
+  .no-js .site-nav-cta { margin-left: auto; }
+  .no-js .site-nav-menu { display: block; order: 4; flex-basis: 100%; }
+  .no-js body { background-color: var(--ink); }
+  .no-js .hero { padding-top: 28px; height: auto; }
+}
+
+@media (max-width: 1100px) and (min-width: 701px) {
+  .servizi-lista { grid-template-columns: 1fr 1fr; }
+  .servizio-foto { height: 230px; }
+  .articolo-testo { grid-column-start: 5; padding: 22px 24px; column-gap: 18px; }
+  .articolo-foto { grid-column-end: 6; }
+  .articolo h3 { font-size: 23px; }
+  .articoli-indice { row-gap: 18px; }
+  .area-riga { padding-inline: 18px; }
+  .aree-citta-lista { grid-template-columns: 1fr; }
+  .area-card p { min-height: 7.25em; }
+  .area-card a { margin-top: auto; }
+  .footer__inner { grid-template-columns: 1fr 1fr; }
+  .footer__contact, .footer__appointment { grid-column: 1 / -1; }
+}
+
+@media (max-width: 900px) {
+  :root { --aria: 60px; }
+  .hero { display: flow-root; height: auto; min-height: 0; padding-top: calc(var(--menu) + 26px); }
+  .hero::after { height: 180px; }
+  .hero-content { padding: 0; }
+  .hero h1 { font-size: clamp(34px, 9.4vw, 52px); }
+  .hero-casa { height: clamp(250px, 66vw, 460px); margin: 20px 0 -36px; }
+  .hero-foto img { object-position: 50% 48%; }
+  .chi-siamo { display: block; padding-top: 80px; }
+  .chi-siamo-immagine { margin-top: 24px; }
+  .chi-siamo-immagine .teli { min-height: 0; height: clamp(290px, 74vw, 480px); }
+  .contatti { grid-template-columns: 1fr; gap: 32px; }
+}
+
+/* TELEFONO. L'impaginazione e' quella nuova di "A teli" (giro 3): foto da bordo a bordo, una schermata sola in apertura.
+   I servizi sono quelli nuovi della facciata, gli articoli sono di questa versione */
+@media (max-width: 700px) {
+  :root { --lato: 20px; --aria: 56px; --tondo: 18px; --angolo: 48px; }
+  p { text-wrap: pretty; }
+  .chi-siamo h2, .chi-siamo-metodo h2, .contatti h2, .titolo-sezione { font-size: min(28px, 7.4vw); }
+
+  /* Apertura: la casa va da bordo a bordo e i pulsanti stanno sulla foto, vicino al pollice */
+  .hero { display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr); height: clamp(620px, 100svh, 780px); padding-top: calc(var(--menu) + 20px); background-size: 100% 100%; }
+  .no-js .hero { height: 640px; }
+  .hero::after { content: none; }
+  .hero-content { display: contents; }
+  .hero .eyebrow { margin-bottom: 8px; }
+  .hero-content > p:not(.eyebrow) { font-size: 17px; margin: 12px 0 0; }
+  .hero-casa { grid-area: 4 / 1; height: auto; margin: 6px -20px 0; }
+  .hero-foto { border-radius: 0; }
+  .hero-foto img { object-position: 50% 58%; }
+  .hero-buttons { grid-area: 4 / 1; align-self: end; position: relative; z-index: 1; display: grid; gap: 8px; margin-bottom: 20px; }
+  .hero-buttons a { min-height: 52px; }
+  .hero-buttons a:last-child { --sotto: var(--ink); box-shadow: none; }
+
+  /* Chi siamo: il titolo del metodo sta nello spazio lasciato dai teli piu' corti */
+  .chi-siamo { padding-top: 48px; }
+  .chi-siamo-testo > .eyebrow ~ p { font-size: 16.5px; }
+  .chi-siamo-testo > h2 + p { font-size: 20px !important; line-height: 1.35; color: var(--ink); }
+  .chi-siamo-immagine { margin: 28px -20px 0; }
+  .chi-siamo-immagine .teli { height: 440px; max-height: none; border-radius: 0; }
+  .chi-siamo-metodo { margin-top: 24px; padding: 0; border: 0; }
+  .js .chi-siamo-metodo { margin-top: -114px; }
+  .js .chi-siamo-metodo-heading { min-height: 114px; width: calc(60vw - 24px); position: relative; }
+
+  /* Servizi: i piani della facciata. Finestra sopra, davanzale, pannello sotto; stesso margine dei titoli */
+  .servizi-introduzione { margin-bottom: 16px; }
+  .servizi-lista { display: grid; gap: 10px; }
+  .servizio-card { border-radius: var(--tondo); overflow: hidden; background: var(--ink-soft); color: #fff; }
+  .servizio-card:nth-child(2) { background: var(--accent-soft); color: var(--ink); }
+  .servizio-card:nth-child(3) { background: #fff; color: var(--ink); }
+  .servizio-card:nth-child(4) { background: var(--accent-dark); }
+  .servizio-foto { height: 44vw; background: none; }
+  .servizio-foto::after { content: ""; position: absolute; inset: auto 0 0; height: 6px; background: #b87945; }
+  .servizio-card:nth-child(2) .servizio-foto::after { background: var(--accent-dark); }
+  .servizio-card:nth-child(4) .servizio-foto::after { background: var(--accent-soft); }
+  .servizio-foto-facciata img { object-position: 50% 62%; }
+  .servizio-foto-bagno img { object-position: 40% 70%; }
+  .servizio-panel { padding: 16px 18px 8px; }
+  .servizio-panel h2 { color: inherit; font-size: clamp(20px, 6vw, 23px); }
+  .servizio-panel p { margin-bottom: 4px; }
+  .servizio-panel a { color: inherit; padding: 11px 0; }
+  .servizio-panel a::before { bottom: 8px; }
+
+  /* Articoli: una fascia di foto da bordo a bordo, bassa, col pannello bianco appoggiato sopra */
+  .articoli > .titolo-sezione { margin-bottom: 14px; }
+  .articolo { display: block; }
+  .articolo-foto, .articolo:last-child .articolo-foto { height: 44vw; margin: 0 -20px; border-radius: 0; }
+  .articolo-testo { margin-top: -30px; padding: 18px 18px 18px 20px; column-gap: 14px; }
+  .articolo h3 { grid-column: 1 / 3; padding-right: 34px; font-size: 21px; }
+  .articolo-testo p { margin-top: 2px; font-size: 16px; }
+  .articolo-testo a { grid-area: 2 / 2 / 3 / 3; padding: 0 16px; font-size: 16px; }
+
+  /* Aree: il blu da bordo a bordo, il titolo accanto ai tetti piu' bassi */
+  .aree { padding-inline: 0; }
+  .aree-province > .titolo-sezione { left: 20px; top: 0; }
+  .case-pc { display: none; }
+  .case-tel { display: block; }
+  .aree-lista { grid-template-columns: 1fr; padding: 22px 0 0; border-radius: 0 0 28px 28px; }
+  .area-riga { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0 20px 28px; }
+  .area-riga + .area-riga { box-shadow: none; }
+  .area-card h2 { order: -1; margin: 0; }
+  .area-card a { order: 0; align-self: center; margin: 0; }
+  .area-card p { order: 1; grid-column: 1 / -1; min-height: 0; margin: 2px 0 14px; }
+  .aree-citta-lista { order: 2; grid-column: 1 / -1; }
+  .aree-citta-lista a { min-height: 50px; font-size: 18px; }
+
+  /* Contatti e fondo pagina: prima dove siamo, poi i link */
+  .contatti { padding-bottom: 156px; }
+  .contatti::after { content: none; }
+  .contatti-azioni a { width: 100%; min-height: 52px; }
+  .contatti-case, .contatti-case .case { height: 120px; }
+  .contatti-case .case { width: 2280px; }
+  .contatti-sidebar { gap: 24px; }
+  .contatti-sidebar li a { padding: 12px 0; }
+  .footer { padding-top: 28px; }
+  .footer__inner { grid-template-columns: 1fr 1.3fr; gap: 32px 20px; }
+  .footer__contact, .footer__appointment { grid-column: 1 / -1; order: -1; }
+  .footer__contact { grid-template-columns: 1fr; }
+  .office--map { margin-top: 14px; }
+  .footer__links a { padding: 10px 0; }
+  .office__row { min-height: 40px; padding: 0; }
+  .office__row a, .appointment__box div a { padding: 9px 0; }
+  .appointment__box h4 { margin-bottom: -8px; }
+  .footer__map { height: 180px; margin-inline: -20px; border-radius: 0; }
+}
+
+/* ARTICOLI da telefono: l'indice e' una fila di servizi, si apre quello che si tocca */
+@media (max-width: 700px) {
+  .articoli-indice { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 14px; border-bottom: 1px solid var(--filo); }
+  .articoli-gruppo { border-top: 1px solid var(--filo); }
+  .articoli-gruppo:first-child { border-top: 0; }
+  .articoli-gruppo summary { display: flex; align-items: center; justify-content: space-between; min-height: 48px; padding: 0; cursor: pointer; }
+  .js .articoli-gruppo summary::after { content: ""; width: 8px; height: 8px; margin: 0 4px 4px 0; border: solid var(--accent-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .3s var(--esce); }
+  .js .articoli-gruppo[open] summary::after { transform: translateY(4px) rotate(225deg); }
+  .articoli-gruppo li a { min-height: 46px; padding-left: 14px; }
+  .articoli-altri { width: 100%; min-height: 46px; padding-left: 14px; border-top: 1px solid var(--filo); }
+  .articoli-altri b { flex: 1; text-align: left; }
+}
+
+/* Come entrano le foto dei servizi: da PC salgono nella finestra (Blur Fade), da telefono si allargano di lato (Scroll Expand) */
+@media (prefers-reduced-motion: no-preference) {
+  .js .servizio-foto:not(.su) img { transform: translateY(38%); }
+  .js .servizio-foto.su img { transition: transform .9s var(--posa) var(--ritardo, 0s); }
+  .servizio-card:nth-child(2) { --ritardo: .08s; } .servizio-card:nth-child(3) { --ritardo: .16s; } .servizio-card:nth-child(4) { --ritardo: .24s; }
+  @media (max-width: 700px) {
+    .js .servizio-foto:not(.su) img { transform: scale(1.12); }
+    .js .servizio-foto:not(.su) { clip-path: inset(0 34% 0 0); }
+    .js .servizio-card:nth-child(even) .servizio-foto:not(.su) { clip-path: inset(0 0 0 34%); }
+    .js .servizio-foto.su { clip-path: inset(0); transition: clip-path .9s var(--piega); }
+    .js .servizio-foto.su img { transition: transform .9s var(--piega); }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .site-nav.menu-aperto .anta, .site-nav.menu-aperto .site-nav-menu { transition: none !important; }
+}

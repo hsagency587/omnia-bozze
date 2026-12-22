@@ -287,42 +287,99 @@ h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap
 }
 
 @media (max-width: 700px) {
-  :root { --lato: 20px; --aria: 52px; }
+  :root { --lato: 20px; --aria: 56px; }
   .site-nav-cta a:first-child { display: none; }
   .site-nav-cta a:last-child { --sotto: var(--accent-soft); color: var(--ink); box-shadow: none; }
   .site-nav-menu > .menu-preventivo { display: flex; justify-content: center; min-height: 52px; margin-top: 24px; padding: 0 20px; font-size: 18px; letter-spacing: 0; border: 0; background: var(--accent-soft); color: var(--ink); }
-  .hero-content > p:not(.eyebrow) { font-size: 17px; margin: 14px 0 18px; }
-  .hero-buttons { display: grid; }
-  .chi-siamo-testo h2, .contatti h2, .titolo-sezione { font-size: min(28px, 7.4vw); }
+  .chi-siamo h2, .chi-siamo-metodo h2, .contatti h2, .titolo-sezione { font-size: min(28px, 7.4vw); }
+
+  /* Apertura: una schermata sola. La casa va da bordo a bordo e i pulsanti stanno sulla foto, vicino al pollice */
+  .hero { display: grid; grid-template: auto auto auto 1fr / minmax(0, 1fr); height: clamp(620px, 100svh, 780px); padding-top: calc(var(--menu) + 24px); background-size: 100% 100%; }
+  .hero::after { content: none; }
+  .hero-content { display: contents; }
+  .hero .eyebrow { margin-bottom: 8px; }
+  .hero-content > p:not(.eyebrow) { font-size: 17px; margin: 12px 0 0; }
+  .hero-casa { grid-area: 4 / 1; height: auto; margin: 6px -20px 0; }
+  .hero-foto img { object-position: 50% 58%; }
+  .hero-buttons { grid-area: 4 / 1; align-self: end; position: relative; z-index: 1; display: grid; gap: 3px; margin-bottom: 20px; }
+  .hero-buttons a { min-height: 52px; }
+  .hero-buttons a:last-child { --sotto: var(--ink); box-shadow: none; }
+
+  /* Chi siamo: la foto va da bordo a bordo e il titolo del metodo sta nello spazio lasciato dai teli piu' corti */
+  .chi-siamo { padding-top: 48px; }
+  .chi-siamo-testo > .eyebrow ~ p { font-size: 16.5px; }
+  .chi-siamo-testo > h2 + p { font-size: 20px !important; line-height: 1.35; color: var(--ink); }
+  .chi-siamo-immagine { margin: 28px -20px 0; }
+  .chi-siamo-immagine .teli { height: 440px; max-height: none; }
+  .chi-siamo-metodo { margin-top: 24px; padding: 0; border: 0; }
+  .js .chi-siamo-metodo { margin-top: -114px; }
+  .js .chi-siamo-metodo-heading { min-height: 114px; width: calc(60vw - 24px); position: relative; }
+
+  /* Servizi: senza JavaScript uno sotto l'altro, con JavaScript una casa di quattro teli che si aprono al tocco */
+  .servizi { overflow-x: clip; }
   .servizi-lista { grid-template-columns: 1fr; gap: 26px; }
   .servizio-card { display: block; min-height: 0; }
   .servizio-foto { height: 180px; }
   .servizio-panel { padding: 12px 0 0; }
   .servizio-panel p { margin-bottom: 0; }
-  .articoli-lista { grid-template: 250px / 1fr; grid-auto-rows: 80px; }
-  .articoli:has(.articoli-frecce) .articoli-lista { min-height: 570px; }
-  .articolo { grid-template-columns: 92px 1fr; gap: 14px; }
-  .articolo-foto { height: 60px; }
-  .articolo:first-child { grid-area: 1 / 1; padding-bottom: 16px; }
+  .a-teli { margin: 0 -21.5px; gap: 0; grid-template-rows: 300px; transition: grid-template-columns .7s var(--esce); }
+  .a-teli .servizio-card { display: contents; }
+  .a-teli .servizio-foto { grid-row: 1; align-self: end; order: 0; min-width: 0; height: calc(300px - var(--passo, 0) * 26px); cursor: pointer; transition: height .7s var(--esce); }
+  .a-teli .servizio-foto img { inset: auto 0 0; height: 300px; }
+  .a-teli .servizio-foto-ponteggio img { height: 440px; bottom: -114px; object-position: 46% 50%; }
+  .a-teli .servizio-panel { grid-column: 1 / -1; min-width: 0; display: block; margin: 0 21.5px; padding: 0; border-bottom: 1px solid var(--filo); }
+  .a-teli .servizio-panel h2 { font-size: 20px; margin: 0; }
+  .a-teli .servizio-panel button { width: 100%; min-height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px; text-align: left; letter-spacing: inherit; font-size: inherit; line-height: inherit; }
+  .a-teli .servizio-panel button::after { content: ""; flex: none; width: 9px; height: 9px; margin: -4px 4px 0 0; border: solid var(--accent-dark); border-width: 0 2px 2px 0; transform: rotate(45deg); transition: transform .4s var(--esce); }
+  .a-teli .aperta button::after { transform: translateY(5px) rotate(225deg); }
+  .servizio-corpo { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows .5s var(--esce), visibility .5s; }
+  .aperta .servizio-corpo { grid-template-rows: 1fr; visibility: visible; }
+  .servizio-corpo > div { min-height: 0; overflow: hidden; }
+  .servizio-corpo a { margin-bottom: 16px; }
+
+  /* Articoli: il primo da bordo a bordo col titolo sotto i teli corti, gli altri in righe con la foto a destra */
+  .articoli-lista { display: block; }
+  .articolo { grid-template-columns: 1fr 84px; gap: 16px; padding: 10px 0; }
+  .articolo-foto { height: 64px; order: 2; }
+  .articolo:first-child { display: block; padding: 0 0 20px; }
+  .articolo:first-child .articolo-foto { height: 82.9vw; margin: 0 -20px; }
   .articolo:first-child h3 { font-size: 22px; }
-  .aree-province > .titolo-sezione { position: static; margin-bottom: 4px; }
-  .aree-tetto { height: 64px; }
-  .aree-lista { grid-template-columns: 1fr; padding-bottom: 8px; }
-  .area-riga { padding: 0 20px 10px; }
-  .area-riga + .area-riga { box-shadow: none; border-top: 1px solid var(--filo-chiaro); padding-top: 20px; }
-  .area-card p { min-height: 0; }
-  .area-card a { margin-top: 4px; }
-  .contatti { padding-bottom: 116px; }
-  .contatti::after { height: 108px; }
-  .contatti-azioni a { width: 100%; }
-  .contatti-casa { left: 20px; right: 20px; width: auto; height: 72px; }
+  .js .articolo:first-child .articolo-testo { position: relative; min-height: calc(22.4vw - 12px); margin-top: calc(12px - 22.4vw); width: calc(75vw - 32px); }
+
+  /* Aree: il blu da bordo a bordo, il titolo nella parte bassa del tetto */
+  .aree { padding-inline: 0; }
+  .aree-province > .titolo-sezione { left: 20px; top: 0; }
+  .aree-tetto { height: 124px; }
+  .aree-lista { grid-template-columns: 1fr; padding: 20px 0 0; }
+  /* il blu non finisce di netto: quattro teli che scendono */
+  .aree-lista { background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% calc(100% - 47px) no-repeat; }
+  .aree-lista::after { content: ""; height: 48px; margin-top: -4px; --telo: linear-gradient(var(--ink), var(--ink)) no-repeat; background: var(--telo) 0 0 / calc(25% - 1.5px) 12px, var(--telo) 33.4% 0 / calc(25% - 3px) 24px, var(--telo) 66.6% 0 / calc(25% - 3px) 36px, var(--telo) 100% 0 / calc(25% - 1.5px) 48px; }
+  .area-riga { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 0 20px 28px; }
+  .area-riga + .area-riga { box-shadow: none; }
+  .area-card h2 { margin: 0; }
+  .area-card a { order: 0; align-self: center; margin: 0; }
+  .area-card h2 { order: -1; }
+  .area-card p { order: 1; grid-column: 1 / -1; min-height: 0; margin: 2px 0 14px; }
+  .aree-citta-lista { order: 2; grid-column: 1 / -1; }
+  .aree-citta-lista a { min-height: 50px; font-size: 18px; }
+
+  /* Contatti e fondo pagina */
+  .contatti { padding-bottom: 136px; }
+  .contatti::after { content: none; }
+  .contatti-azioni a { width: 100%; min-height: 52px; }
+  .contatti-casa { left: 0; right: 0; width: auto; height: 96px; }
   .contatti-sidebar { gap: 24px; }
-  .footer { padding-top: 36px; }
-  .footer__inner { grid-template-columns: 1fr 1.3fr; gap: 26px 20px; }
-  .footer__contact, .footer__appointment { grid-column: 1 / -1; }
+  .contatti-sidebar li a { padding: 12px 0; }
+  .footer { padding-top: 28px; }
+  .footer__inner { grid-template-columns: 1fr 1.3fr; gap: 32px 20px; }
+  .footer__contact, .footer__appointment { grid-column: 1 / -1; order: -1; }
   .footer__contact { grid-template-columns: 1fr; }
   .office--map { margin-top: 14px; }
-  .footer__map { height: 150px; }
+  .footer__links a { padding: 10px 0; }
+  .office__row { min-height: 40px; padding: 0; }
+  .office__row a, .appointment__box div a { padding: 9px 0; }
+  .appointment__box h4 { margin-bottom: -8px; }
+  .footer__map { height: 180px; margin-inline: -20px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
