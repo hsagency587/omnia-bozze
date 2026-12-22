@@ -155,15 +155,20 @@
       const alto = barra.offsetHeight, basso = innerHeight, soglia = basso * 0.04;
       [...vivi].map(([el, v]) => [v, el.getBoundingClientRect()]).forEach(([v, r]) => {
         if (!r.height || r.bottom <= 0 || r.top >= basso) v.chiudi();
+        else if (v.quota) { /* si apre solo quando se ne vede una parte vera: cosi' il gesto non va perso sotto il bordo */
+          const visto = Math.min(r.bottom, basso) - Math.max(r.top, alto);
+          if (visto >= v.quota * Math.min(r.height, basso - alto)) v.apri();
+        }
         else if (r.bottom > alto + soglia && r.top < basso - soglia) v.apri();
       });
     };
     let attesa = 0;
     const suScorri = () => { attesa ||= requestAnimationFrame(() => { attesa = 0; guarda(); }); };
     addEventListener('scroll', suScorri, { passive: true }); addEventListener('resize', suScorri);
-    const segui = (el, tween) => {
+    const segui = (el, tween, quota = 0) => {
       let aperto = false;
       vivi.set(el, {
+        quota,
         apri: () => { if (!aperto) { aperto = true; tween.restart(true); } },
         chiudi: () => { if (aperto) { aperto = false; tween.pause(0); } },
       });
@@ -183,12 +188,12 @@
       mostra();
       const pausa = tl.pause.bind(tl);
       tl.pause = (t) => { pausa(t); if (t === 0) mostra(); return tl; };
-      segui(el, tl);
+      segui(el, tl, opzioni.quota);
     };
 
     /* la casa si alza dai teli in piano: prima il colmo di bronzo, poi la foto */
     $$('.hero-colmo, .hero-foto').forEach((el, k) => telo(el, 'casa', { duration: 1.2, ease: 'expo.out', stagger: 0.07, delay: k * 0.14 }));
-    $$('[data-apri]').forEach((el) => telo(el, 'apri', { duration: 0.9, ease: 'power3.out', stagger: 0.07 }));
+    $$('[data-apri]').forEach((el) => telo(el, 'apri', { duration: 0.9, ease: 'power3.out', stagger: 0.07, quota: 0.6 }));
     /* le case salgono da terra una dopo l'altra. Da chiuse se ne vede gia' il tetto */
     $$('.case').forEach((el) => {
       const edifici = $$('.casa', el);
