@@ -82,7 +82,42 @@
   /* ---------- I nostri lavori: il cursore fra prima e dopo ---------- */
   const cursori = $$('.cursore').map((el) => {
     const c = { el, toccato: false, metti: (v) => el.style.setProperty('--n', v) };
-    $('input', el).addEventListener('input', (e) => { c.toccato = true; c.tween?.pause(); c.metti(e.target.value); });
+    const input = $('input', el);
+    const sposta = (v) => { c.toccato = true; c.tween?.pause(); c.metti(v); };
+    input.addEventListener('input', () => sposta(input.value));
+    /* Col dito la riga si muove solo se il gesto va di lato, o con un tocco secco: scorrendo la pagina resta dov'e' */
+    let g = null;
+    const segue = (e) => {
+      const r = el.getBoundingClientRect();
+      input.value = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
+      sposta(input.value);
+    };
+    el.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary || e.button) return;
+      g = { x: e.clientX, y: e.clientY, t: e.timeStamp, id: e.pointerId, mosso: false, valore: input.value, toccato: c.toccato };
+      if (e.pointerType !== 'mouse') return;
+      e.preventDefault(); input.focus({ preventScroll: true, focusVisible: false });
+      g.mosso = true; el.setPointerCapture(e.pointerId); segue(e);
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      if (!g.mosso) {
+        const dx = Math.abs(e.clientX - g.x), dy = Math.abs(e.clientY - g.y);
+        if (Math.max(dx, dy) < 8) return;
+        if (dx <= dy) { g = null; return; }
+        g.mosso = true; el.setPointerCapture(e.pointerId);
+      }
+      segue(e);
+    });
+    el.addEventListener('pointerup', (e) => {
+      if (g && e.pointerId === g.id && !g.mosso && e.timeStamp - g.t < 300) segue(e);
+      g = null;
+    });
+    el.addEventListener('pointercancel', (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      if (g.mosso) { input.value = g.valore; c.metti(g.valore); c.toccato = g.toccato; }
+      g = null;
+    });
     return c;
   });
 

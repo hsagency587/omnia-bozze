@@ -187,7 +187,10 @@ h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap
 .cursore span + span { left: auto; right: 12px; opacity: calc((76 - var(--n)) / 8); }
 .cursore i { position: absolute; top: 0; bottom: 0; left: var(--x); width: 4px; margin-left: -2px; background: #fff; }
 .cursore i::before { content: ""; position: absolute; top: 50%; left: 50%; width: 48px; height: 48px; margin: -24px; border-radius: 50%; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 56 56' fill='none' stroke='%238f5a32' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 19l-9 9 9 9M34 19l9 9-9 9'/%3E%3C/svg%3E"); box-shadow: 0 2px 10px rgba(23, 34, 45, .25); }
-.cursore input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+.cursore input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; }
+/* il gesto lo legge home.js sul riquadro: cosi' chi scorre la pagina col dito sulla foto non sposta la riga */
+.cursore { cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+.cursore > * { pointer-events: none; }
 .cursore:has(:focus-visible) { outline: 3px solid var(--accent-dark); outline-offset: 3px; }
 .lavoro-testo { align-self: end; }
 .lavoro-testo p { font-weight: 600; color: var(--accent-dark); font-size: var(--testo-2); }
@@ -452,10 +455,12 @@ h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap
 @media (max-width: 380px) {
   .lavori-servizi a { padding: 6px 10px; gap: 6px; }
 }
-@media (max-width: 370px) { .lavori-servizi a::after { content: none; } }
-@media (max-width: 350px) {
+/* due per riga non ci stanno col testo a 18 px e la freccia: uno per riga */
+@media (max-width: 370px) {
   .lavori-servizi { grid-template-columns: minmax(0, 1fr); }
-  .lavori-servizi a { min-height: 48px; }
+  .lavori-servizi a { min-height: 48px; padding: 6px 18px; }
+}
+@media (max-width: 350px) {
   .aree-citta-lista a { padding: 0 10px; font-size: 17px; }
 }
 
