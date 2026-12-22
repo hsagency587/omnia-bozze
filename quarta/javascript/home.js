@@ -26,7 +26,9 @@
     const oltre = tel && t.length > 1 ? 0.6 : 0;
     return t.map((v, i) => ({ l: w * i - (i ? 0 : oltre), r: w * (i + 1) + (i < t.length - 1 ? 0 : oltre), t: v, b: 100 - b[i] }));
   };
-  const disegna = (el, teli, m, fessura = 1.5) => {
+  /* data-unisci: a riposo le strisce si toccano (si sovrappongono di un pixel, cosi' non resta un filo chiaro), il profilo a scalini resta */
+  const FESSURA = 1.5, riposo = (el) => ('unisci' in el.dataset ? -0.5 : FESSURA);
+  const disegna = (el, teli, m, fessura = riposo(el)) => {
     const x = (v, s, f) => `calc(${v.toFixed(3)}% ${s} ${f}px)`;
     const avanti = [], indietro = [];
     teli.forEach((q) => {
@@ -45,7 +47,7 @@
     casa: (q) => ({ ...q, t: 46 }),
   };
 
-  /* ---------- Menu. Da telefono il pannello sale dal fondo dietro due ante e si ferma sulla barra; la pagina sotto non si sposta ---------- */
+  /* ---------- Menu. Da telefono il pannello scende da dietro la barra, dopo due ante; la pagina sotto non si sposta ---------- */
   const nav = $('.site-nav'), menu = $('#site-nav-menu'), tasto = $('.site-nav-toggle');
   const ante = [1, 2].map((n) => { const a = document.createElement('div'); a.className = `anta anta-${n}`; nav.append(a); return a; });
   new ResizeObserver(() => ante.forEach((a) => { a.style.height = `${menu.offsetHeight}px`; })).observe(menu);
@@ -77,35 +79,12 @@
     return () => formati.forEach((el, i) => { el.style.clipPath = prima[i]; });
   });
 
-  /* ---------- Articoli: ogni servizio mostra tre titoli alla volta, nello stesso spazio ---------- */
-  const gruppi = $$('.articoli-gruppo'), PER_VOLTA = 3;
-  gruppi.forEach((g) => {
-    const voci = $$('li', g), pagine = Math.ceil(voci.length / PER_VOLTA);
-    if (pagine < 2) return;
-    const altri = document.createElement('button');
-    altri.type = 'button'; altri.className = 'articoli-altri';
-    let pagina = 0;
-    const mostra = () => {
-      const da = pagina * PER_VOLTA;
-      voci.forEach((v, i) => { v.style.visibility = ''; v.hidden = i < da || i >= da + PER_VOLTA; });
-      const testo = pagina === pagine - 1 ? 'Torna ai primi' : 'Altri articoli';
-      const conto = `${da + 1}-${Math.min(da + PER_VOLTA, voci.length)} di ${voci.length}`;
-      altri.innerHTML = `<b>${testo}</b><span>${conto}</span>`;
-      altri.setAttribute('aria-label', `${testo}: ${$('summary', g).textContent}, ${conto}`);
-    };
-    altri.addEventListener('click', () => {
-      $('ul', g).style.minHeight = `${$('ul', g).offsetHeight}px`;
-      pagina = (pagina + 1) % pagine; mostra();
-    });
-    mostra(); g.append(altri);
+  /* ---------- I nostri lavori: il cursore fra prima e dopo ---------- */
+  const cursori = $$('.cursore').map((el) => {
+    const c = { el, toccato: false, metti: (v) => el.style.setProperty('--n', v) };
+    $('input', el).addEventListener('input', (e) => { c.toccato = true; c.tween?.pause(); c.metti(e.target.value); });
+    return c;
   });
-  if (gruppi.length) {
-    const stretto = matchMedia('(max-width: 700px)');
-    /* da telefono i servizi partono chiusi; se ce n'e' uno solo resta aperto */
-    const sistema = () => gruppi.forEach((g) => { g.open = !stretto.matches || gruppi.length === 1; });
-    sistema(); stretto.addEventListener('change', sistema);
-    gruppi.forEach((g) => g.addEventListener('toggle', () => { if (g.open && stretto.matches) gruppi.forEach((a) => { if (a !== g) a.open = false; }); }));
-  }
 
   /* ---------- Tutto il movimento, solo se non e' chiesto di ridurlo ----------
      Ogni elemento si apre quando entra nello schermo, da sopra o da sotto, e poi resta fermo.
@@ -139,9 +118,11 @@
       originali.set(el, el.style.clipPath);
       const fine = forma(el), m = linea(el), inizio = fine.map((q) => chiusi[modo](q, m));
       const ora = inizio.map((q) => ({ ...q }));
-      const mostra = () => disegna(el, ora, m);
+      const riga = { f: FESSURA };
+      const mostra = () => disegna(el, ora, m, riga.f);
       const tl = gsap.timeline({ paused: true, onUpdate: mostra });
       ora.forEach((q, i) => tl.to(q, { ...fine[i], duration: opzioni.duration, ease: opzioni.ease }, (opzioni.delay || 0) + i * opzioni.stagger));
+      if (riposo(el) !== FESSURA) tl.to(riga, { f: riposo(el), duration: 0.4, ease: 'power2.inOut' });
       mostra();
       const pausa = tl.pause.bind(tl);
       tl.pause = (t) => { pausa(t); if (t === 0) mostra(); return tl; };
@@ -161,6 +142,18 @@
     /* le foto dei servizi: il gesto e' nel CSS */
     $$('.servizio-foto').forEach((el) => {
       segui(el, { restart: () => el.classList.add('su'), pause: () => el.classList.remove('su') });
+    });
+
+    /* il cursore: la riga passa sulla foto e si ferma a meta'. Chi l'ha gia' mosso lo ritrova dove l'ha lasciato */
+    cursori.forEach((c) => {
+      const riga = { x: 88 };
+      const tween = c.tween = gsap.to(riga, { x: 50, duration: 1.3, ease: 'power3.inOut', paused: true, onUpdate: () => c.metti(riga.x) });
+      segui(c.el, {
+        restart: () => { if (!c.toccato) tween.restart(); },
+        pause: () => { if (!c.toccato) { tween.pause(0); c.metti(88); } },
+      });
+      if (!c.toccato) c.metti(88);
+      ferma.push(() => { tween.kill(); c.metti($('input', c.el).value); });
     });
 
     /* titoli: SplitText, parola per parola */
