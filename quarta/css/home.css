@@ -435,6 +435,7 @@ h1, h2, h3, h4, .titolo-sezione { font-weight: 600; color: var(--ink); text-wrap
   .chi-siamo-testo > h2 + p { font-size: 21px; line-height: 1.35; color: var(--ink); }
   .chi-siamo-immagine { margin: 28px -20px 0; }
   .chi-siamo-immagine .teli { height: 440px; max-height: none; border-radius: 0; }
+  .chi-siamo-immagine .teli img { object-position: 50% 100%; } /* piu' in alto: si vede di piu' il ponteggio (Simone) */
   .chi-siamo-metodo { margin-top: 24px; padding: 0; border: 0; }
   .js .chi-siamo-metodo { margin-top: -114px; }
   .js .chi-siamo-metodo-heading { min-height: 114px; width: calc(60vw - 24px); position: relative; }
