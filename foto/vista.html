@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="it" class="no-js">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Omnia: la foto dentro la home</title>
+<link rel="stylesheet" href="css/home.css">
+<link rel="stylesheet" href="css/vista.css">
+<script src="javascript/vendor/gsap.min.js" defer></script>
+<script src="javascript/vendor/SplitText.min.js" defer></script>
+<script src="javascript/foto.js"></script>
+<script src="javascript/home.js" defer></script>
+<script src="javascript/vista.js" defer></script>
+</head>
+<body>
+<header class="site-nav">
+  <a href="#" class="site-nav-logo" aria-label="Torna alla home">
+    <img src="img/logo-omnia.png" width="320" height="273" alt="Omnia Ristrutturazioni">
+  </a>
+  <button class="site-nav-toggle" type="button" aria-label="Apri il menu" aria-expanded="false" aria-controls="site-nav-menu">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+
+  <nav class="site-nav-menu" id="site-nav-menu" aria-label="Navigazione principale">
+    <a href="#">Home</a>
+    <a href="#">Chi siamo</a>
+    <details class="site-nav-dropdown" name="site-nav-dropdown">
+      <summary onclick="document.querySelectorAll('.site-nav-dropdown[open]').forEach(d => { if (d !== this.parentElement) d.removeAttribute('open') })">Servizi</summary>
+
+      <div class="site-nav-dropdown-panel site-nav-dropdown-panel-servizi">
+        <a href="#">Ristrutturazione interna della casa</a>
+        <a href="#">Riparazioni di tetti e coperture</a>
+        <a href="#">Specialisti nel Rifacimento delle facciate</a>
+        <a href="#">Ristrutturazione del bagno</a>
+      </div>
+    </details>
+    <details class="site-nav-dropdown" name="site-nav-dropdown">
+      <summary onclick="document.querySelectorAll('.site-nav-dropdown[open]').forEach(d => { if (d !== this.parentElement) d.removeAttribute('open') })">Dove Lavoriamo</summary>
+
+      <div class="site-nav-dropdown-panel site-nav-dropdown-panel-aree">
+        <div>
+          <a href="#">
+  <strong>Prov. di Milano</strong>
+</a>         
+        </div>
+        <div>
+          <a href="#">
+  <strong>Prov. di Pavia</strong>
+</a>         
+        </div>
+        <div>
+          <a href="#">
+  <strong>Prov. di Novara</strong>
+</a>         
+        </div>
+      </div>
+    </details>
+    <a href="#">Contatti</a>
+    <a class="menu-preventivo" href="#">Richiedi un preventivo</a>
+  </nav>
+ <div class="site-nav-cta">
+    <a href="#">Richiedi un preventivo</a>
+    <a href="tel:+393898416691">Chiama</a>
+  </div>
+</header>
+  <section id="hero" class="hero">
+    <div class="hero-content">
+      <p class="eyebrow">Omnia Ristrutturazioni</p>
+
+      <h1>Ristrutturazione in provincia di Milano, Pavia e Novara</h1>
+
+      <p>
+        Realizziamo interventi di ristrutturazione sia interna che esterna in tutte le province circostanti alla nostra sede, a Vigevano.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="#">Richiedi un sopralluogo</a>
+        <a href="tel:+393898416691">Chiama 389 841 6691</a>
+      </div>
+    </div>
+
+    <div class="hero-casa">
+      <div class="hero-colmo" aria-hidden="true" data-tel="19,12.5,6,0,6,12.5;2,2,2,2,2,2;50" data-t="17.6,10.9,4.2,0,4.2,10.9" data-b="4,4,4,4,4,4" data-m="50" style="clip-path:polygon(calc(0.000% + 1.5px) 50%,calc(0.000% + 1.5px) 17.6%,calc(16.667% - 1.5px) 17.6%,calc(16.667% - 1.5px) 50%,calc(16.667% + 1.5px) 50%,calc(16.667% + 1.5px) 10.9%,calc(33.333% - 1.5px) 10.9%,calc(33.333% - 1.5px) 50%,calc(33.333% + 1.5px) 50%,calc(33.333% + 1.5px) 4.2%,calc(50.000% - 1.5px) 4.2%,calc(50.000% - 1.5px) 50%,calc(50.000% + 1.5px) 50%,calc(50.000% + 1.5px) 0%,calc(66.667% - 1.5px) 0%,calc(66.667% - 1.5px) 50%,calc(66.667% + 1.5px) 50%,calc(66.667% + 1.5px) 4.2%,calc(83.333% - 1.5px) 4.2%,calc(83.333% - 1.5px) 50%,calc(83.333% + 1.5px) 50%,calc(83.333% + 1.5px) 10.9%,calc(100.000% - 1.5px) 10.9%,calc(100.000% - 1.5px) 50%,calc(100.000% - 1.5px) 50%,calc(100.000% - 1.5px) 96%,calc(83.333% + 1.5px) 96%,calc(83.333% + 1.5px) 50%,calc(83.333% - 1.5px) 50%,calc(83.333% - 1.5px) 96%,calc(66.667% + 1.5px) 96%,calc(66.667% + 1.5px) 50%,calc(66.667% - 1.5px) 50%,calc(66.667% - 1.5px) 96%,calc(50.000% + 1.5px) 96%,calc(50.000% + 1.5px) 50%,calc(50.000% - 1.5px) 50%,calc(50.000% - 1.5px) 96%,calc(33.333% + 1.5px) 96%,calc(33.333% + 1.5px) 50%,calc(33.333% - 1.5px) 50%,calc(33.333% - 1.5px) 96%,calc(16.667% + 1.5px) 96%,calc(16.667% + 1.5px) 50%,calc(16.667% - 1.5px) 50%,calc(16.667% - 1.5px) 96%,calc(0.000% + 1.5px) 96%,calc(0.000% + 1.5px) 50%)"></div>
+      <div class="hero-foto" data-tel="21,14.5,8,2,8,14.5;0,0,0,0,0,0;50" data-t="19.9,13.2,6.5,2.3,6.5,13.2" data-b="0,0,0,0,0,0" data-m="50" style="clip-path:polygon(calc(0.000% + 1.5px) 50%,calc(0.000% + 1.5px) 19.9%,calc(16.667% - 1.5px) 19.9%,calc(16.667% - 1.5px) 50%,calc(16.667% + 1.5px) 50%,calc(16.667% + 1.5px) 13.2%,calc(33.333% - 1.5px) 13.2%,calc(33.333% - 1.5px) 50%,calc(33.333% + 1.5px) 50%,calc(33.333% + 1.5px) 6.5%,calc(50.000% - 1.5px) 6.5%,calc(50.000% - 1.5px) 50%,calc(50.000% + 1.5px) 50%,calc(50.000% + 1.5px) 2.3%,calc(66.667% - 1.5px) 2.3%,calc(66.667% - 1.5px) 50%,calc(66.667% + 1.5px) 50%,calc(66.667% + 1.5px) 6.5%,calc(83.333% - 1.5px) 6.5%,calc(83.333% - 1.5px) 50%,calc(83.333% + 1.5px) 50%,calc(83.333% + 1.5px) 13.2%,calc(100.000% - 1.5px) 13.2%,calc(100.000% - 1.5px) 50%,calc(100.000% - 1.5px) 50%,calc(100.000% - 1.5px) 100%,calc(83.333% + 1.5px) 100%,calc(83.333% + 1.5px) 50%,calc(83.333% - 1.5px) 50%,calc(83.333% - 1.5px) 100%,calc(66.667% + 1.5px) 100%,calc(66.667% + 1.5px) 50%,calc(66.667% - 1.5px) 50%,calc(66.667% - 1.5px) 100%,calc(50.000% + 1.5px) 100%,calc(50.000% + 1.5px) 50%,calc(50.000% - 1.5px) 50%,calc(50.000% - 1.5px) 100%,calc(33.333% + 1.5px) 100%,calc(33.333% + 1.5px) 50%,calc(33.333% - 1.5px) 50%,calc(33.333% - 1.5px) 100%,calc(16.667% + 1.5px) 100%,calc(16.667% + 1.5px) 50%,calc(16.667% - 1.5px) 50%,calc(16.667% - 1.5px) 100%,calc(0.000% + 1.5px) 100%,calc(0.000% + 1.5px) 50%)"><img src="img/tetto2-900.webp" srcset="img/tetto2-700.webp 700w, img/tetto2-900.webp 900w" sizes="(max-width: 700px) 100vw, (max-width: 900px) 100vw, (max-width: 1956px) 46vw, 900px" width="900" height="1600" alt="Tegole in laterizio in fase di posa su un tetto a falde, con listelli e guaina a vista sulla porzione ancora scoperta" fetchpriority="high" decoding="async"></div>
+    </div>
+  </section>
+
+
+  <section id="chi-siamo" class="chi-siamo">
+
+    <div class="chi-siamo-blocco chi-siamo-presentazione">
+      <div class="chi-siamo-testo">
+        <p class="eyebrow">Chi siamo</p>
+
+        <h2 data-titolo>Ristrutturiamo, valorizziamo, proteggiamo</h2>
+
+        <p>
+          Omnia Ristrutturazioni è un team di specialisti nel rifacimento delle facciate, lavori su sistemi di copertura e tetti civili ed
+          industriali e ristrutturazioni interne di qualsiasi tipo. 
+        </p>
+
+        <p>
+          Operiamo in provincia di Milano, in provincia di Pavia, e in provincia di Novara. Grazie alla vicinanza della sede a Vigevano 
+          alle principali città di queste province possiamo operare professionalmente e con interventi ben organizzati.
+          In base alle condizioni dell’immobile, alle esigenze del proprietario e al tipo
+          di lavoro richiesto verrà scelta la soluzione corretta.
+        </p>
+      </div>
+
+      <div class="chi-siamo-immagine">
+        <div class="teli" data-apri data-unisci data-tel="16,12,8,4,0;30,30,30,15,0;50" data-t="16,12,8,4,0" data-b="0,0,0,0,0" data-m="50" style="clip-path:polygon(calc(0.000% - 0.5px) 50%,calc(0.000% - 0.5px) 16%,calc(20.000% + 0.5px) 16%,calc(20.000% + 0.5px) 50%,calc(20.000% - 0.5px) 50%,calc(20.000% - 0.5px) 12%,calc(40.000% + 0.5px) 12%,calc(40.000% + 0.5px) 50%,calc(40.000% - 0.5px) 50%,calc(40.000% - 0.5px) 8%,calc(60.000% + 0.5px) 8%,calc(60.000% + 0.5px) 50%,calc(60.000% - 0.5px) 50%,calc(60.000% - 0.5px) 4%,calc(80.000% + 0.5px) 4%,calc(80.000% + 0.5px) 50%,calc(80.000% - 0.5px) 50%,calc(80.000% - 0.5px) 0%,calc(100.000% + 0.5px) 0%,calc(100.000% + 0.5px) 50%,calc(100.000% + 0.5px) 50%,calc(100.000% + 0.5px) 100%,calc(80.000% - 0.5px) 100%,calc(80.000% - 0.5px) 50%,calc(80.000% + 0.5px) 50%,calc(80.000% + 0.5px) 100%,calc(60.000% - 0.5px) 100%,calc(60.000% - 0.5px) 50%,calc(60.000% + 0.5px) 50%,calc(60.000% + 0.5px) 100%,calc(40.000% - 0.5px) 100%,calc(40.000% - 0.5px) 50%,calc(40.000% + 0.5px) 50%,calc(40.000% + 0.5px) 100%,calc(20.000% - 0.5px) 100%,calc(20.000% - 0.5px) 50%,calc(20.000% + 0.5px) 50%,calc(20.000% + 0.5px) 100%,calc(0.000% - 0.5px) 100%,calc(0.000% - 0.5px) 50%)"><img src="img/facciata-771.webp" srcset="img/facciata-700.webp 700w, img/facciata-771.webp 771w" sizes="(max-width: 700px) 100vw, (max-width: 900px) 100vw, (max-width: 2026px) 38vw, 770px" width="771" height="1024" alt="Restauro e consolidamento di una facciata" loading="lazy" decoding="async"></div>
+      </div>
+    </div>
+
+  <div class="chi-siamo-blocco chi-siamo-metodo chi-siamo-metodo-editorial">
+  <div class="chi-siamo-metodo-heading">
+    <p class="eyebrow">Metodo di lavoro</p>
+
+    <h2 data-titolo>Ristrutturazioni chiavi in mano</h2>
+  </div>
+
+  <div class="chi-siamo-metodo-copy">
+    <p>
+      Prima di iniziare valutiamo lo stato dell’immobile, le priorità del cliente
+      e le lavorazioni necessarie. una volta intrapreso il cantiere seguiamo ogni fase da 0 con attenzione alla qualità dei materiali, 
+      alla gestione del cantiere e alla cura dei dettagli.
+    </p>
+
+    <p>
+      L’obiettivo è offrire un lavoro ordinato e affidabile, riducendo ritardi e decisioni improvvisate durante l’intervento.
+    </p>
+  </div>
+</div>
+
+  </section>
+
+
+  <section id="servizi" class="servizi">
+    <div class="servizi-introduzione">
+      <p class="titolo-sezione" data-titolo>
+  SERVIZI PRINCIPALI
+</p>
+    </div>
+
+    <div class="servizi-lista">
+
+      <article class="servizio-card">
+        <div class="servizio-foto servizio-foto-casa"><picture><source media="(max-width: 700px)" srcset="img/servizio-casa.webp" width="800" height="624"><img src="img/pavimentobagno-1100.webp" width="1100" height="804" alt="Posa del pavimento in gres di un bagno, con distanziatori a croce e collante steso a pettine sul massetto" loading="lazy" decoding="async"></picture></div>
+
+        <div class="servizio-panel">
+          <h2>Ristrutturazione interna della casa</h2>
+
+          <p>
+            Realizziamo interventi di ristrutturazione in casa per migliorare ambienti interni,
+            distribuzione degli spazi, finiture e funzionalità dell’abitazione.
+          </p>
+
+          <a href="#">Ristrutturazione casa</a>
+        </div>
+      </article>
+
+      <article class="servizio-card">
+        <div class="servizio-foto servizio-foto-tetto"><picture><source media="(max-width: 700px)" srcset="img/servizio-tetto.webp" width="1100" height="1018"><img src="img/lucernario-1024.webp" width="1024" height="1024" alt="Sistemi di copertura e tetti" loading="lazy" decoding="async"></picture></div>
+
+        <div class="servizio-panel">
+          <h2>Riparazioni di tetti e coperture</h2>
+
+          <p>
+            Interveniamo su coperture e tetti per manutenzioni, rifacimenti totali o riparazioni.
+            Se hai perdite o danneggiamenti il nostro team di esperti risolverà il tuo problema.
+          </p>
+
+          <a href="#">Tetti e coperture</a>
+        </div>
+      </article>
+
+      <article class="servizio-card">
+        <div class="servizio-foto servizio-foto-facciata"><picture><source media="(max-width: 700px)" srcset="img/servizio-facciata.webp" width="890" height="988"><img src="img/finiturefacciata-900.webp" width="900" height="1195" alt="Rifacimento facciata di edificio residenziale" loading="lazy" decoding="async"></picture></div>
+
+        <div class="servizio-panel">
+          <h2>Specialisti nel Rifacimento delle facciate</h2>
+
+          <p>
+            Eseguiamo lavori di manutenzione e rifacimento su facciate datate o rovinate per ripristinarle, 
+            migliorare la protezione dell’edificio nel tempo e l’aspetto esterno
+          
+          </p>
+
+          <a href="#">Rifacimento facciate</a>
+        </div>
+      </article>
+
+      <article class="servizio-card">
+        <div class="servizio-foto servizio-foto-bagno"><picture><source media="(max-width: 700px)" srcset="img/servizio-bagno.webp" width="1100" height="1088"><img src="img/bagno3-1000.webp" width="1000" height="1207" alt="Ristrutturazione del bagno" loading="lazy" decoding="async"></picture></div>
+
+        <div class="servizio-panel">
+          <h2>Ristrutturazione del bagno</h2>
+
+          <p>
+            Seguiamo la ristrutturazione del bagno dal progetto alla consegna con attenzione a impianti, rivestimenti,
+            sanitari, posa e organizzazione delle lavorazioni per limitare il disagio.
+          </p>
+
+          <a href="#">Ristrutturazione bagno</a>
+        </div>
+      </article>
+
+    </div>
+  </section>
+<nav class="cambia" aria-label="Cambia foto">
+  <a class="indietro" href="index.html" aria-label="Torna a tutte le foto"></a>
+  <p></p>
+  <div></div>
+</nav>
+</body>
+</html>

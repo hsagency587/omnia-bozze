@@ -1,0 +1,17 @@
+/* Solo la barretta per cambiare foto: il resto e' home.css, copia della home del giro 5 */
+.cambia { position: fixed; z-index: 90; left: 50%; bottom: 0; translate: -50% 0; display: flex; align-items: center; gap: 14px; height: 60px; padding: 0 10px; background: #fff; color: var(--ink); border-radius: 18px 18px 0 0; box-shadow: 0 0 0 1px rgba(23, 34, 45, .18); font-size: 18px; font-weight: 600; white-space: nowrap; }
+.cambia div { display: flex; gap: 2px; }
+.cambia button { width: 44px; height: 44px; border-radius: 12px; font-weight: 600; }
+.cambia button:hover { background: var(--paper-warm); }
+.cambia button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.indietro { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; }
+.indietro::before { content: ""; width: 10px; height: 10px; margin-left: 4px; border: solid currentColor; border-width: 0 0 2px 2px; transform: rotate(45deg); }
+.con-barra body { padding-bottom: 60px; }
+@media (max-width: 700px) {
+  .cambia { left: 0; right: 0; translate: none; border-radius: 0; gap: 4px; padding: 0 6px; }
+  .cambia p { display: none; }
+  .cambia div { flex: 1; justify-content: space-between; }
+  .cambia button { flex: 1; max-width: 56px; }
+  /* i pulsanti dell'apertura restano sopra la barretta */
+  .con-barra .hero { height: clamp(620px, 100svh - 60px, 780px); }
+}
